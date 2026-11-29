@@ -65,11 +65,9 @@ class Config:
     azure_client_id: str = field(default_factory=lambda: os.environ.get("AZURE_CLIENT_ID", ""))
     azure_client_secret: str = field(default_factory=lambda: os.environ.get("AZURE_CLIENT_SECRET", ""))
 
-    # Process-1 bridge (service/rejsegaranti): where to send delay and weather situations, and for which
-    # lines. Empty BRIDGE_URL: send nothing.
-    bridge_url: str = field(default_factory=lambda: os.environ.get("BRIDGE_URL", ""))
-    bridge_lines: list = field(default_factory=lambda: [
-        x for x in re.split(r"[,\s]+", os.environ.get("BRIDGE_LINES", "")) if x])
+    # Process-1 Siddhi app (cep/Rejsegaranti.siddhi): where to send incidents and weather, e.g.
+    # http://localhost:8006. Empty CEP_URL: send nothing.
+    cep_url: str = field(default_factory=lambda: os.environ.get("CEP_URL", ""))
 
     # Incident thresholds (Movia travel guarantee, see '1. Rejsegaranti claim.md')
     delay_threshold_min: float = field(default_factory=lambda: _f("DELAY_THRESHOLD_MIN", "20"))

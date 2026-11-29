@@ -2,15 +2,15 @@
 
 Author: Liam Palmqvist
 
-Process 1 (rejsegaranti) runs around the clock on Liam's Mac mini, `pinklady` (Debian 13). Camunda, the bridge, a feed of simulated claims and the recorder of real-time data run as four systemd services. They start on boot without anyone logging in, run in the background, and restart after an error.
+Process 1 (rejsegaranti) runs around the clock on Liam's Mac mini, `pinklady` (Debian 13). Camunda, Siddhi, the bridge, a feed of simulated claims and the recorder of real-time data run as five systemd services. They start on boot without anyone logging in, run in the background, and restart after an error.
 
-**Real delays, simulated claims, and Copenhagen's buses and S-trains instead of Line L.** The cases in Camunda start from real delays: the recorder reads Movia's and DSB S-tog's real-time feeds and reports every journey that runs 20+ minutes late to the bridge, which starts a case if the journey is on one of the 79 Movia bus and S-tog lines serving Copenhagen. Force majeure is decided on the real OpenWeatherMap weather. The claims are simulated, because there is no public claims data, so don't present the outcomes as findings about real passengers.
+**Real delays, simulated claims, and Copenhagen's buses and S-trains instead of Line L.** The cases in Camunda start from real delays: the recorder reads Movia's and DSB S-tog's real-time feeds and sends every stop that runs 20+ minutes late to Siddhi, which reports each such journey to the bridge, which starts a case if the journey is on one of the 79 Movia bus and S-tog lines serving Copenhagen. Force majeure is decided on the real OpenWeatherMap weather. The claims are simulated, because there is no public claims data, so don't present the outcomes as findings about real passengers.
 
 ### Why Copenhagen's buses and S-trains
 
 The process is designed for Line L (Hovedstadens Letbane), but no real-time data for Line L is published. On 7 November 2026 we searched for it: the two Dataudveksleren datasets we subscribed to carry Movia's buses (788, operator `Movia`, 169 lines and no `L`) and DSB S-tog (801, lines A, B, C and F). A third-party read of the Dataudveksleren catalogue (31 October 2026) found no Letbane or Metro dataset either [1], and we found none. So the server first ran the same process and rules on Movia bus **150S** (Kokkedal - Lundtofte - DTU - Nørreport), a high-frequency S-bus that shares the Letbane's DTU and Lundtofte stops. In its first 2.6 days not one 150S journey ran 30+ minutes late (Line L's limit at the time), so no case started at all, while 42 journeys on other Copenhagen lines did. Since 10 November 2026 the server runs on **every Movia bus and DSB S-tog line with a stop in Copenhagen** (79 lines). This process evolution is recorded in `../docs/process-log.md`, section 11. Since the Movia AS-IS and TO-BE models replaced the Line L ones, the rules are Movia's own: more than 20 minutes late, at most 300 kr per taxi, notices at least 24 hours before, and no 250 m rule.
 
-The lines are set in three units: `REJSEGARANTI_LINES=*` (every line in `data/stations.csv`) in the bridge and feed units, and `BRIDGE_LINES=*` in the recorder unit, which sends every line and leaves the choice to the bridge. The stops and coordinates come from Rejseplanen's GTFS feed, in `data/stations.csv` (made by `tools/build_stations.py`). Station names are only unique within a line, so a claim is always measured against the stations of the delayed line. The two sides of the road share a station name, and the 250 m rule measures to the closer one.
+The lines are set in three units: `REJSEGARANTI_LINES=*` (every line in `data/stations.csv`) in the bridge and feed units. The recorder and Siddhi pass on every line and leave the choice to the bridge. The stops and coordinates come from Rejseplanen's GTFS feed, in `data/stations.csv` (made by `tools/build_stations.py`). Station names are only unique within a line, so a claim is always measured against the stations of the delayed line. The two sides of the road share a station name, and the 250 m rule measures to the closer one.
 
 [1] marcin-sieradzki/mylder, GitHub issues #146 and #158, https://github.com/marcin-sieradzki/mylder/issues/146 (accessed 7 November 2026). Third-party source.
 [2] https://dinletbane.dk/da/kontakt-og-kundeservice/rejsegaranti/, as summarised in `service/rejsegaranti/rules.py`.
@@ -22,7 +22,8 @@ The lines are set in three units: `REJSEGARANTI_LINES=*` (every line in `data/st
 | `rejsegaranti-camunda` | Camunda 7 Run 7.24 on port 8085 (8080 is taken on pinklady), with webapps and REST API | H2 database in `/opt/camunda/camunda-h2-default` (includes the history, which is the event log) |
 | `rejsegaranti-bridge` | Waits for Camunda, deploys the TO-BE models in `models/to-be/` and the AS-IS decision tables (nothing happens if they are unchanged), then runs the CEP bridge on port 8090, the results page at `/results` and the external-task workers | `/var/lib/rejsegaranti` (`registry.json`, `cep-events.jsonl`) |
 | `rejsegaranti-feed` | `rejsegaranti feed --real --interval 300`: every 5 minutes, simulates claims for the real delays the bridge has received, once each delay has played out (40 minutes after the delayed departure) | None of its own. Everything goes through the bridge |
-| `rejsegaranti-recorder` | The recorder (`../recorder`): **real** Movia bus and DSB S-tog delays and cancellations from Dataudveksleren (datasets 788 and 801), plus OpenWeatherMap and DMI every 10 minutes. Sends every delay and the OpenWeatherMap weather to the bridge | `/var/lib/rejsegaranti-recorder` |
+| `rejsegaranti-recorder` | The recorder (`../recorder`): **real** Movia bus and DSB S-tog delays and cancellations from Dataudveksleren (datasets 788 and 801), plus OpenWeatherMap and DMI every 10 minutes. Sends every incident and the OpenWeatherMap weather to Siddhi | `/var/lib/rejsegaranti-recorder` |
+| `rejsegaranti-siddhi` | Siddhi runner 5.1.2 on its own Java 11 (`/opt/siddhi`), running `cep/Rejsegaranti.siddhi` on 127.0.0.1:8006: folds the recorder's incidents into one delay situation per journey for the bridge, passes the weather on, and logs payout alerts from the bridge's outcome events. Its management API (9090, 9443) is bound to 127.0.0.1 | `/opt/siddhi/runner/wso2/runner/logs/carbon.log` |
 
 All four run as the system user `rejsegaranti` and use the system `python3`. The code has no third-party dependencies, so nothing is installed with pip or uv. The code lives in `/opt/rejsegaranti`, owned by root and read-only to the services.
 
@@ -128,7 +129,7 @@ Run the tests (`cd service && uv run python -m unittest`) before deploying.
 |---|---|
 | `install.sh` | Run on the laptop: copies the code and starts the setup |
 | `setup-server.sh` | Run on the server as root: installs, updates, restarts |
-| `rejsegaranti-camunda.service`, `rejsegaranti-bridge.service`, `rejsegaranti-feed.service` | systemd units, installed to `/etc/systemd/system/` |
+| `rejsegaranti-camunda.service`, `rejsegaranti-siddhi.service`, `rejsegaranti-bridge.service`, `rejsegaranti-feed.service` | systemd units, installed to `/etc/systemd/system/` |
 | `../recorder/deploy/rejsegaranti-recorder.service` | The recorder's unit, installed the same way |
 
 ## Day to day
@@ -137,7 +138,7 @@ On the server (`ssh pinklady`):
 
 ```bash
 systemctl status 'rejsegaranti-*'                 # are they running?
-sudo journalctl -u rejsegaranti-bridge -f         # live log; also -feed, -camunda, -recorder
+sudo journalctl -u rejsegaranti-bridge -f         # live log; also -feed, -camunda, -recorder, -siddhi
 sudo systemctl restart rejsegaranti-bridge        # restart one service
 sudo systemctl stop rejsegaranti-feed             # pause the simulated claims (starts again on reboot)
 sudo systemctl disable --now rejsegaranti-feed    # stop it for good

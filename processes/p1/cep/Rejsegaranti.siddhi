@@ -1,0 +1,120 @@
+@App:name('Rejsegaranti')
+@App:description('Process 1, Movia travel guarantee: the CEP between the recorder (SIRI-ET delays, OpenWeatherMap) and Camunda, in both directions')
+
+-- In from the event sources: the recorder posts every stop-level incident it finds in SIRI-ET (a call 20+ minutes
+-- late, an early departure, a cancelled call) and every OpenWeatherMap observation. Times come as epoch milliseconds:
+-- the date library bundled with Siddhi 5.1 cannot parse ISO offsets such as +01:00.
+
+@source(type='http', receiver.url='http://127.0.0.1:8006/incidents', basic.auth.enabled='false',
+        @map(type='json', fail.on.missing.attribute='false'))
+define stream IncidentStream (incidentId string, type string, minutes double, timeKind string, line string,
+                              journeyRef string, stopName string, aimedMillis long, detectedMillis long);
+
+@source(type='http', receiver.url='http://127.0.0.1:8006/weather', basic.auth.enabled='false',
+        @map(type='json', fail.on.missing.attribute='false'))
+define stream WeatherObservationStream (observedAt string, validTo string, windSpeed double, windGust double,
+                                        rain1h double, snow1h double);
+
+-- In from Camunda: the bridge's CepSink posts every outcome (CEP_URL), whatever its type.
+
+@source(type='http', receiver.url='http://127.0.0.1:8006/outcomes', basic.auth.enabled='false',
+        @map(type='json', fail.on.missing.attribute='false'))
+define stream OutcomeStream (eventType string, emittedAt string, delayId string, claimId string, outcome string,
+                             payoutDkk double, reason string, reprocessed bool);
+
+-- Out to Camunda: one delay situation per journey (the bridge starts "Assess disruption" for a new delayId and
+-- updates the stored situation for a known one), and the weather situations.
+
+@sink(type='http', publisher.url='http://localhost:8090/cep/delay', method='POST',
+      headers="'Content-Type:application/json'", @map(type='json'))
+define stream DelaySituationStream (delayId string, line string, stops string, plannedDeparture string,
+                                    delayMinutes double, detectedAt string, timeKind string, source string);
+
+@sink(type='http', publisher.url='http://localhost:8090/cep/weather', method='POST',
+      headers="'Content-Type:application/json'",
+      @map(type='json', @payload("""{"situationId":"OWM-{{observedAt}}","source":"OWM","validFrom":"{{observedAt}}","validTo":"{{validTo}}","metrics":{"wind_speed":{{windSpeed}},"wind_gust":{{windGust}},"rain_1h":{{rain1h}},"snow_1h":{{snow1h}}}}""")))
+define stream WeatherSituationStream (observedAt string, validTo string, windSpeed double, windGust double,
+                                      rain1h double, snow1h double);
+
+-- Out for Management (the landscape's "Monitor travel guarantee costs"): alerts in the log.
+
+@sink(type='log', prefix='LINE COST ALERT')
+define stream LineCostAlertStream (line string, paidClaims long, refundDkk double);
+
+@sink(type='log', prefix='DELAY CLAIMS ALERT')
+define stream DelayClaimsAlertStream (delayId string, paidClaims long, refundDkk double);
+
+
+-- 1. Correlate the stop-level incidents of one journey into one delay situation: the stops it was late at, its
+--    earliest planned departure, its longest delay, and whether any of it is an actual (not expected) time.
+--    The journey so far is kept in a table (incidents of one journey arrive over up to a few hours); each incident
+--    is joined with it, the table is updated, and the bridge gets the journey at most once a minute.
+@primaryKey('delayId')
+define table JourneyTable (delayId string, line string, stops string, aimedMillis long, delayMinutes double,
+                           detectedMillis long, actual bool, lastSeenMillis long);
+
+define trigger PurgeTrigger at every 30 min;
+
+from IncidentStream[type == 'delay' and not (line is null) and not (journeyRef is null) and not (minutes is null)]
+select str:concat(line, '|', journeyRef) as delayId, line, stopName, minutes, timeKind == 'actual' as actual,
+       aimedMillis, detectedMillis
+insert into DelayIncidentStream;
+
+from DelayIncidentStream as i left outer join JourneyTable as j on i.delayId == j.delayId
+select i.delayId, i.line,
+       ifThenElse(j.stops is null, i.stopName,
+                  ifThenElse(str:contains(str:concat(',', j.stops, ','), str:concat(',', i.stopName, ',')),
+                             j.stops, str:concat(j.stops, ',', i.stopName))) as stops,
+       ifThenElse(j.aimedMillis is null or i.aimedMillis < j.aimedMillis, i.aimedMillis, j.aimedMillis) as aimedMillis,
+       ifThenElse(j.delayMinutes is null or i.minutes > j.delayMinutes, i.minutes, j.delayMinutes) as delayMinutes,
+       ifThenElse(j.detectedMillis is null or i.detectedMillis < j.detectedMillis, i.detectedMillis, j.detectedMillis)
+           as detectedMillis,
+       ifThenElse(j.actual is null, i.actual, i.actual or j.actual) as actual,
+       eventTimestamp() as lastSeenMillis
+insert into JourneyStateStream;
+
+from JourneyStateStream
+update or insert into JourneyTable
+    on JourneyTable.delayId == delayId;
+
+from JourneyStateStream
+select delayId, line, stops,
+       time:dateFormat(aimedMillis, "yyyy-MM-dd'T'HH:mm:ssZZ") as plannedDeparture, delayMinutes,
+       time:dateFormat(detectedMillis, "yyyy-MM-dd'T'HH:mm:ssZZ") as detectedAt,
+       ifThenElse(actual, 'actual', 'expected') as timeKind, 'Dataudveksleren' as source
+group by delayId
+-- at most one update per journey per minute: the bridge needs the latest stops, not every incident
+output last every 1 min
+insert into DelaySituationStream;
+
+-- journeys not seen for six hours are over
+from PurgeTrigger
+delete JourneyTable
+    on JourneyTable.lastSeenMillis < triggered_time - 21600000L;
+
+-- 2. Weather: passed on as a situation, valid until the next observation. The limits for force majeure are rows of
+--    the "Cause of disruption" table in Camunda, so they are not repeated here.
+from WeatherObservationStream
+select *
+insert into WeatherSituationStream;
+
+-- 3. From Camunda: payouts per line over the last 24 hours (replayed outcomes left out, they were paid before).
+--    Management is alerted when one line has paid 3,000 kr or more (ten capped taxi refunds) in a day.
+from OutcomeStream[eventType == 'ClaimPaid' and not (delayId is null) and reprocessed == false]
+select str:split(delayId, '[|]', 0) as line, delayId, payoutDkk
+insert into PaidClaimStream;
+
+from PaidClaimStream#window.time(24 hours)
+select line, count() as paidClaims, sum(payoutDkk) as refundDkk
+group by line
+having refundDkk >= 3000.0
+output first every 24 hours
+insert into LineCostAlertStream;
+
+-- 4. ... and per delay: one disruption with five or more paid taxi claims within six hours.
+from PaidClaimStream#window.time(6 hours)
+select delayId, count() as paidClaims, sum(payoutDkk) as refundDkk
+group by delayId
+having paidClaims >= 5
+output first every 6 hours
+insert into DelayClaimsAlertStream;

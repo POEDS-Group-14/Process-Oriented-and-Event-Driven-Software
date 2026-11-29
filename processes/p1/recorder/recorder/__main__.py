@@ -27,7 +27,6 @@ import os
 import signal
 import sys
 import threading
-from datetime import timedelta
 
 from . import cep, dmi, owm, siri
 from .config import Config, load_env_file, sb_subscription
@@ -43,7 +42,6 @@ class Recorder:
         self.cfg, self.store = cfg, Store(cfg.data_dir)
         self.stop = threading.Event()
         self._dmi_seen: set = set()
-        self._delays = cep.DelayTracker(cfg.bridge_lines)
         self._incidents: dict = {}  # incidentId -> (minutes, timeKind) last written
         self._names_path = os.path.join(cfg.data_dir, "stop-names.json")  # stopRef -> name, see siri.parse_et
         try:
@@ -71,11 +69,11 @@ class Recorder:
         self.store.raw("owm", data, t)
         row = owm.to_row(data, t)
         self.store.rows("weather-owm.csv", owm.FIELDS, [row])
-        if self.cfg.bridge_url and row["observedAt"]:
+        if self.cfg.cep_url and row["observedAt"]:
             try:
-                cep.post(self.cfg.bridge_url, "/cep/weather", cep.weather_situation(row, self.cfg.owm_interval_s))
+                cep.post(self.cfg.cep_url, "/weather", [cep.weather_event(row, self.cfg.owm_interval_s)])
             except OSError as e:  # stored anyway; the next observation is sent in owm_interval_s
-                log.warning("bridge: weather not sent: %s", e)
+                log.warning("cep: weather not sent: %s", e)
 
     def dmi_once(self) -> int:
         data = dmi.fetch_observations(self.cfg.dmi_api_key, self.cfg.dmi_station_id,
@@ -122,8 +120,8 @@ class Recorder:
                 os.replace(tmp, self._names_path)
             rows = [r for r in parsed if self._incident_changed(r)]
             self.store.rows("movia-incidents.csv", siri.INCIDENT_FIELDS, rows)
-            if self.cfg.bridge_url:
-                self._send_delays(parsed, t)
+            if self.cfg.cep_url:
+                self._send_incidents(rows)
         elif kind == "SX":
             rows = siri.parse_sx(text, t)
             changed = False
@@ -140,14 +138,15 @@ class Recorder:
                 os.replace(tmp, self._first_seen_path)
             self.store.rows("movia-situations.csv", siri.SITUATION_FIELDS, rows)
 
-    def _send_delays(self, rows: list, t) -> None:
-        for s in self._delays.update(rows):
-            try:
-                cep.post(self.cfg.bridge_url, "/cep/delay", s)
-                self._delays.mark_sent(s)  # not marked on failure, so the next message sends it again
-            except OSError as e:
-                log.warning("bridge: delay %s not sent: %s", s["delayId"], e)
-        self._delays.forget_before(t - timedelta(days=1))
+    def _send_incidents(self, rows: list) -> None:
+        """The new and changed incidents, the same rows as written to movia-incidents.csv."""
+        events = [cep.incident_event(r) for r in rows if r["aimedTime"]]
+        if not events:
+            return
+        try:
+            cep.post(self.cfg.cep_url, "/incidents", events)
+        except OSError as e:  # stored anyway; a journey's later incidents carry its delay on
+            log.warning("cep: %d incidents not sent: %s", len(events), e)
 
     def _incident_changed(self, r: dict) -> bool:
         """Write an incident the first time, when a prediction becomes an actual time, or when it moves 5+ min."""

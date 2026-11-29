@@ -1,0 +1,26 @@
+[Unit]
+Description=Process 1 (rejsegaranti): Siddhi CEP between the recorder and Camunda (cep/Rejsegaranti.siddhi), on :8006
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=rejsegaranti
+Group=rejsegaranti
+WorkingDirectory=/opt/siddhi
+# Siddhi runner 5.1 runs on Java 8 to 11 only; the server's own Java (21) is for Camunda
+Environment=JAVA_HOME=/opt/siddhi/jre
+Environment=JAVA_OPTS=-Duser.timezone=Europe/Copenhagen
+# deploys every app in /opt/siddhi/runner/deployment/siddhi-files (setup-server.sh copies cep/*.siddhi there)
+ExecStart=/opt/siddhi/runner/bin/runner.sh
+Restart=always
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+ProtectHome=true
+# the runner writes its logs, OSGi cache and databases inside its own folder
+ReadWritePaths=/opt/siddhi
+
+[Install]
+WantedBy=multi-user.target

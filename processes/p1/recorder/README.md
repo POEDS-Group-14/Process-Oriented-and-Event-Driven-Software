@@ -39,7 +39,7 @@ sudo -u rejsegaranti env RECORDER_DATA_DIR=/var/lib/rejsegaranti-recorder python
 
 Or copy `recorder.sqlite` home and open it in any SQLite tool, such as DB Browser for SQLite.
 
-**Sending to the process.** With `BRIDGE_URL` and `BRIDGE_LINES` set (the server sets them in the systemd unit), the recorder also acts as the CEP for process 1: every journey on those lines (`*`: every line) that runs 20+ minutes late becomes one delay situation on the bridge (`POST /cep/delay`), and every OpenWeatherMap observation a weather situation (`POST /cep/weather`). Stops are named by station (the stop name without the street in brackets). The bridge applies the rules; see `cep.py`.
+**Sending to the process.** With `CEP_URL` set (the server sets it in the systemd unit), the recorder posts every new or changed stop-level incident to the process-1 Siddhi app (`POST /incidents`) and every OpenWeatherMap observation (`POST /weather`). Siddhi folds a journey's incidents into one delay situation and passes it and the weather on to the bridge (`../cep/Rejsegaranti.siddhi`). Stops are named by station (the stop name without the street in brackets). The decision tables in Camunda apply the rules; see `cep.py`.
 
 How this feeds the models:
 

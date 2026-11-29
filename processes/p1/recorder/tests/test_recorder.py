@@ -96,32 +96,22 @@ class ConfigTest(unittest.TestCase):
 
 
 class CepTest(unittest.TestCase):
-    def row(self, stop, minutes, kind="expected", line="150S", journey="J1"):
-        return {"type": "delay", "line": line, "journeyRef": journey, "stopName": stop, "minutes": minutes,
-                "timeKind": kind, "aimedTime": "2026-11-07T08:00:00+01:00", "receivedAt": "2026-11-07T07:40:00Z"}
+    def row(self, minutes, kind="delay"):
+        return {"type": kind, "line": "150S", "journeyRef": "J1", "stopName": "Rævehøjvej, DTU (Helsingørmotorvejen)",
+                "minutes": minutes, "timeKind": "expected", "aimedTime": "2026-11-07T08:00:00+01:00",
+                "detectedAt": "2026-11-07T07:39:30Z", "receivedAt": "2026-11-07T07:40:00+00:00"}
 
-    def test_one_situation_per_journey_sent_when_it_changes(self):
-        t = cep.DelayTracker(["150S"])
-        (s,) = t.update([self.row("Rævehøjvej, DTU (Helsingørmotorvejen)", 31.0), self.row("Other line", 50.0, line="6A")])
-        self.assertEqual((s["delayId"], s["stops"], s["delayMinutes"]),
-                         ("150S|J1", ["Rævehøjvej, DTU"], 31.0))
-        t.mark_sent(s)
-        self.assertEqual(t.update([self.row("Rævehøjvej, DTU (Helsingørmotorvejen)", 33.0)]), [])  # < 5 min change
-        (s,) = t.update([self.row("Lundtofteparken (Helsingørmotorvejen)", 33.0, "actual")])
-        self.assertEqual((s["stops"], s["timeKind"]), (["Rævehøjvej, DTU", "Lundtofteparken"], "actual"))
-        t.forget_before(datetime(2026, 11, 8, tzinfo=timezone.utc))
-        self.assertEqual(t.journeys, {})
+    def test_incident_event(self):
+        e = cep.incident_event(self.row(31.0))
+        self.assertEqual((e["stopName"], e["minutes"], e["line"], e["journeyRef"]), ("Rævehøjvej, DTU", 31.0, "150S", "J1"))
+        self.assertEqual(e["aimedMillis"], int(datetime(2026, 11, 7, 7, 0, tzinfo=timezone.utc).timestamp() * 1000))
+        self.assertEqual(e["detectedMillis"], int(datetime(2026, 11, 7, 7, 39, 30, tzinfo=timezone.utc).timestamp() * 1000))
+        self.assertNotIn("minutes", cep.incident_event(self.row("", "cancelled")))  # Siddhi rejects "" and a JSON null
 
-    def test_every_line(self):
-        t = cep.DelayTracker(["*"])
-        sent = t.update([self.row("Nørreport St. (Frederiksborggade)", 31.0, line="5C"),
-                         self.row("Vesterport St.", 40.0, line="A", journey="J2")])
-        self.assertEqual([s["delayId"] for s in sent], ["5C|J1", "A|J2"])
-
-    def test_weather_situation(self):
-        w = cep.weather_situation({"observedAt": "2026-11-07T08:00:00+00:00", "wind_speed": 25.0, "wind_gust": "",
-                                   "rain_1h": 0, "snow_1h": None}, 600)
-        self.assertEqual(w["metrics"], {"wind_speed": 25.0, "wind_gust": 0.0, "rain_1h": 0.0, "snow_1h": 0.0})
+    def test_weather_event(self):
+        w = cep.weather_event({"observedAt": "2026-11-07T08:00:00+00:00", "wind_speed": 25.0, "wind_gust": "",
+                               "rain_1h": 0, "snow_1h": None}, 600)
+        self.assertEqual((w["windSpeed"], w["windGust"], w["rain1h"], w["snow1h"]), (25.0, 0.0, 0.0, 0.0))
         self.assertEqual(w["validTo"], "2026-11-07T08:10:00+00:00")
 
 

@@ -285,10 +285,15 @@ def make_server(bridge: Bridge, host: str = "0.0.0.0", port: int = 8090) -> Thre
                 return self._send(404, {"error": "not found"})
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-                # Siddhi's HTTP sink with @map(type='json') wraps payloads in {"event": ...}
-                if isinstance(body, dict) and set(body) == {"event"}:
-                    body = body["event"]
-                status, resp = fn(body)
+                # Siddhi's HTTP sink with @map(type='json') wraps payloads in {"event": ...}, and sends the
+                # events of one output batch as a list of them
+                unwrap = lambda b: b["event"] if isinstance(b, dict) and set(b) == {"event"} else b  # noqa: E731
+                if isinstance(body, list):
+                    results = [fn(unwrap(b)) for b in body]
+                    status = max(s for s, _ in results) if results else 200
+                    resp = {"results": [r for _, r in results]}
+                else:
+                    status, resp = fn(unwrap(body))
             except Exception as e:
                 log.exception("request to %s failed", self.path)
                 status, resp = 500, {"error": str(e)}

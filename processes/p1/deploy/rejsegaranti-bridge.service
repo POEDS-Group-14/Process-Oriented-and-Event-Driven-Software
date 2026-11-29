@@ -1,7 +1,7 @@
 [Unit]
 Description=Process 1 (rejsegaranti): CEP bridge on :8090 and Camunda external-task workers
-Wants=rejsegaranti-camunda.service
-After=rejsegaranti-camunda.service
+Wants=rejsegaranti-camunda.service rejsegaranti-siddhi.service
+After=rejsegaranti-camunda.service rejsegaranti-siddhi.service
 
 [Service]
 Type=simple
@@ -13,8 +13,10 @@ Environment=PYTHONUNBUFFERED=1
 Environment=DATA_DIR=/var/lib/rejsegaranti
 Environment=CAMUNDA_PORT=8085
 # Line L has no published real-time data; every Movia bus and S-tog line serving Copenhagen stands in
-# (data/stations.csv; also set in the feed unit, and BRIDGE_LINES in the recorder unit)
+# (data/stations.csv; also set in the feed unit)
 Environment=REJSEGARANTI_LINES=*
+# every outcome goes back to the Siddhi app (cep/Rejsegaranti.siddhi), which watches payouts per line and per delay
+Environment=CEP_URL=http://localhost:8006/outcomes
 # claim emails (service/rejsegaranti/mailing.py): SMTP settings in a root-only file, see deploy/mail.env.example
 EnvironmentFile=-/etc/rejsegaranti/mail.env
 Environment=PUBLIC_URL=https://pinklady.tail3b2c97.ts.net

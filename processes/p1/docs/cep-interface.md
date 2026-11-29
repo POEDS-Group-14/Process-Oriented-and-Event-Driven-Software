@@ -1,13 +1,15 @@
 # Process 1 - Interface between the CEP and the engine (for #37 and #38)
 
-The bridge (`uv run rejsegaranti run`) listens on `http://localhost:8090`. Bodies are JSON. Siddhi's `@map(type='json')` wrapper `{"event": {...}}` is accepted as well.
+The bridge (`uv run rejsegaranti run`) listens on `http://localhost:8090`. Bodies are JSON. Siddhi's `@map(type='json')` wrapper `{"event": {...}}` is accepted as well, and so is a list of them (Siddhi sends the events of one output batch in one request).
+
+The CEP is the Siddhi app `cep/Rejsegaranti.siddhi`. The recorder posts every stop-level incident and every OpenWeatherMap observation to it (`127.0.0.1:8006/incidents`, `/weather`); it folds the incidents of one journey into a delay situation and posts that to the bridge at most once a minute per journey. The bridge posts its outcome events back (`/outcomes`), where the app watches payouts per line (24 hours) and per delay (6 hours) and logs `LINE COST ALERT` and `DELAY CLAIMS ALERT`.
 
 ## CEP → engine
 
 | Endpoint | Sent by | Effect |
 |---|---|---|
-| `POST /cep/delay` | delay agent: a delay on one of the process's lines (the recorder sends 20+ min) | Starts `tobe-assess-disruption` (message `DelayReported`) once per `delayId`. Later re-emits update the stored situation but start nothing. Delays on other lines get 202 and are ignored. Whether the delay is long enough is decided by the `ToBe_Incident` table (more than 20 min) |
-| `POST /cep/weather` | weather agent (#36) | Stored. Read by *Collect disruption data* for the `ToBe_Cause` table |
+| `POST /cep/delay` | the Siddhi app: one situation per delayed journey (stops 20+ min late) | Starts `tobe-assess-disruption` (message `DelayReported`) once per `delayId`. Later re-emits update the stored situation but start nothing. Delays on other lines get 202 and are ignored. Whether the delay is long enough is decided by the `ToBe_Incident` table (more than 20 min) |
+| `POST /cep/weather` | the Siddhi app: every OpenWeatherMap observation, valid until the next (#36) | Stored. Read by *Collect disruption data* for the `ToBe_Cause` table |
 | `POST /cep/notice` | notice recorder / process 6 | Stored, keeping the earliest `firstSeen`. Read by *Collect disruption data* (hours announced before the change) |
 
 ## Claims and appeals
@@ -82,30 +84,14 @@ If `CEP_URL` is set, each event is POSTed there as `{"event": {...}}`. Every eve
 All events also carry `eventType` and `emittedAt`. `reprocessed` is true for instances started by
 `rejsegaranti replay`; the mailing list sends no email for those.
 
-## Siddhi sketch (for the CEP owner)
+## Running Siddhi locally
 
-```sql
-@App:name('RejsegarantiLink')
+Siddhi runner 5.1.2 (https://github.com/siddhi-io/distribution/releases) needs Java 8 to 11. Its start script splits
+`-Dapps=` at spaces, so copy the app into the runner's `deployment/siddhi-files/` instead (also how the server runs it):
 
--- to the engine: the delay agent's output
-@sink(type='http', publisher.url='http://localhost:8090/cep/delay', method='POST',
-      headers="'Content-Type:application/json'", @map(type='json'))
-define stream DelaySituation (delayId string, line string, stops string,
-    plannedDeparture string, delayMinutes double, detectedAt string, cause string);
-
--- from the engine: claim outcomes and delay assessments
--- (two event shapes on one endpoint, so allow missing attributes)
-@source(type='http', receiver.url='http://0.0.0.0:8006/rejsegaranti', basic.auth.enabled='false',
-        @map(type='json', fail.on.missing.attribute='false'))
-define stream RejsegarantiEvent (eventType string, emittedAt string, delayId string,
-    claimId string, outcome string, payoutDkk double, reason string,
-    guaranteeApplies bool, exclusion string, reprocessed bool);
-
--- example: total paid out per delay, to watch the cost of a disruption
-from RejsegarantiEvent[eventType == 'ClaimPaid' and not reprocessed]
-select delayId, sum(payoutDkk) as paidDkk, count() as claims
-group by delayId
-insert into PayoutPerDelay;
+```bash
+cp cep/Rejsegaranti.siddhi <runner>/deployment/siddhi-files/
+JAVA_HOME=<java 11> JAVA_OPTS=-Duser.timezone=Europe/Copenhagen <runner>/bin/runner.sh
 ```
 
-Run the bridge with `CEP_URL=http://localhost:8006/rejsegaranti`.
+Then run the bridge with `CEP_URL=http://localhost:8006/outcomes` and the recorder with `CEP_URL=http://localhost:8006`.

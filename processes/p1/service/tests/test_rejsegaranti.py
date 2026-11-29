@@ -443,6 +443,9 @@ class BridgeHttp(unittest.TestCase):
         self.assertFalse(self.post("/cep/delay", DELAY)["started"])  # re-emitted, one case per delay
         self.assertTrue(self.post("/cep/delay", {**DELAY, "delayId": "D2", "delayMinutes": 10})["started"])
         self.assertIn("ignored", self.post("/cep/delay", {**DELAY, "delayId": "D3", "line": "A"}))
+        # a Siddhi output batch: a list of {"event": {...}}, one situation each
+        batch = self.post("/cep/delay", [{"event": {**DELAY, "delayId": "D4"}}, {"event": DELAY}])["results"]
+        self.assertEqual([r["started"] for r in batch], [True, False])
         # Siddhi-style {"event": {...}} wrapper
         self.assertEqual(self.post("/cep/notice", {"event": {"noticeId": "N1", "effectiveFrom": "2026-11-04T05:00:00",
                                                             "effectiveTo": "2026-11-04T09:00:00",
@@ -458,9 +461,9 @@ class BridgeHttp(unittest.TestCase):
         self.assertEqual(self.post("/claims", {**no_receipt, "claimId": "C2"})["claimId"], "C2")  # the table rejects it
         self.assertEqual(self.post("/claims", {**claim_near(), "claimId": "C3"})["claimId"], "C3")
         msgs = [c for c in self.cam.calls if c[0] in (A.DELAY_MESSAGE, A.CLAIM_MESSAGE)]
-        self.assertEqual([m[0] for m in msgs], [A.DELAY_MESSAGE] * 2 + [A.CLAIM_MESSAGE] * 3)
+        self.assertEqual([m[0] for m in msgs], [A.DELAY_MESSAGE] * 3 + [A.CLAIM_MESSAGE] * 3)
         self.assertEqual(msgs[0][2], {"delayId": "D1", "line": "L", "delayMinutes": 40.0, "reprocessed": False})
-        c1, c2, c3 = (m[2] for m in msgs[2:])
+        c1, c2, c3 = (m[2] for m in msgs[3:])
         self.assertEqual((c1["receiptAttached"], c1["receiptUsedBefore"], c1["daysToClaim"]), (True, False,
                          (intake.local_date(intake.parse_ts(self.store.get("claims", "C1")["receivedAt"]))
                           - intake.local_date(intake.parse_ts(claim_near()["tripStart"]))).days))

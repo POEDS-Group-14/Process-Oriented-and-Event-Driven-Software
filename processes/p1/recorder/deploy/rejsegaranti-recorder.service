@@ -1,7 +1,7 @@
 [Unit]
 Description=Rejsegaranti recorder (Movia real-time, OpenWeatherMap, DMI)
-Wants=network-online.target
-After=network-online.target
+Wants=network-online.target rejsegaranti-siddhi.service
+After=network-online.target rejsegaranti-siddhi.service
 
 [Service]
 Type=simple
@@ -10,9 +10,9 @@ Group=rejsegaranti
 WorkingDirectory=/opt/rejsegaranti/recorder
 EnvironmentFile=-/etc/rejsegaranti-recorder.env
 Environment=PYTHONUNBUFFERED=1
-# send every line's delays and the weather to the process-1 bridge, which keeps the lines in data/stations.csv
-Environment=BRIDGE_URL=http://localhost:8090
-Environment=BRIDGE_LINES=*
+# send every incident and the weather to the process-1 Siddhi app, which passes delay situations to the bridge;
+# the bridge keeps the lines in data/stations.csv
+Environment=CEP_URL=http://localhost:8006
 ExecStart=/usr/bin/python3 -m recorder run
 Restart=always
 RestartSec=30

@@ -49,7 +49,7 @@ An appeal against a decided claim goes to the bridge: `curl -X POST localhost:80
 Settings, all optional:
 
 - `CAMUNDA_PORT` (default 8085). Set it to the same value for `docker compose` and `uv run` if 8085 is taken too. `CAMUNDA_URL` overrides the whole address
-- `CEP_URL`, the Siddhi HTTP source for outcome events
+- `CEP_URL`, where outcome events go: the Siddhi app's `http://localhost:8006/outcomes` (`cep/Rejsegaranti.siddhi`; how to run it locally is in `docs/cep-interface.md`)
 - `BRIDGE_PORT` (default 8090)
 - `DATA_DIR` (default `out/`)
 
