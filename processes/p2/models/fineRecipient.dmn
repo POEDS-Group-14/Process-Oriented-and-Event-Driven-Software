@@ -49,7 +49,7 @@
         </outputEntry>
       </rule>
       <rule id="Rule_r_3">
-        <description>P2-35: adult with more than two free children gets the fine for the extra child, at the child rate</description>
+        <description>P2-35: child without a valid ticket travelling with an adult: the adult gets the fine, at the child rate (§2.7.3.1). Whether the free-children limit was exceeded is checked in Check ticket (P2-07)</description>
         <inputEntry id="IE_r_3_1">
           <text>"child"</text>
         </inputEntry>
