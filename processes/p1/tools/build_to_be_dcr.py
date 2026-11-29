@@ -88,27 +88,37 @@ APPEAL: List[Rule] = [
     ("condition", A.SEND_APPEAL_DECISION, A.APPEAL_DECIDED, "P4 the case ends after the decision is sent"),
 ]
 
-# file name -> (title, events in display order, rules, exported log)
+# file name -> (title, layout, rules, exported log). The layout is rows of events (None leaves a column empty), as
+# in the BPMN models: the main path in the first row; the alternatives in the second, under the step they replace,
+# and the last steps after it, so the long relations to them do not run through the boxes in between.
 GRAPHS = {
     "assess-disruption": ("Assess disruption - compliance rules", [
-        A.DELAY_REPORTED, A.COLLECT_DISRUPTION, A.DECIDE_EXCLUSION, A.NOTIFY_PASSENGERS, A.PUBLISH_ASSESSMENT,
-        A.DISRUPTION_ASSESSED], ASSESS, "delay-cases-camunda.xes"),
+        [A.DELAY_REPORTED, A.COLLECT_DISRUPTION, A.DECIDE_EXCLUSION, A.NOTIFY_PASSENGERS],
+        [None, None, None, None, A.PUBLISH_ASSESSMENT, A.DISRUPTION_ASSESSED]], ASSESS, "delay-cases-camunda.xes"),
     "decide-claim": ("Decide claim and pay out - compliance rules", [
-        A.CLAIM_SUBMITTED, A.CHECK_VALIDITY, A.MATCH_CLAIM, A.DECIDE_GUARANTEE, A.CALC_REFUND, A.PAY_OUT,
-        A.REJECT_INVALID, A.REJECT_NOT_COVERED, A.SEND_DECISION, A.CLAIM_DECIDED], CLAIM, "claims-camunda.xes"),
+        [A.CLAIM_SUBMITTED, A.CHECK_VALIDITY, A.MATCH_CLAIM, A.DECIDE_GUARANTEE, A.CALC_REFUND, A.PAY_OUT],
+        [None, None, A.REJECT_INVALID, None, A.REJECT_NOT_COVERED, None, A.SEND_DECISION, A.CLAIM_DECIDED]],
+        CLAIM, "claims-camunda.xes"),
     "handle-appeal": ("Handle appeal - compliance rules", [
-        A.APPEAL_RECEIVED, A.RETRIEVE_CLAIM, A.REVIEW_APPEAL, A.CALC_REFUND, A.PAY_OUT, A.SEND_APPEAL_DECISION,
-        A.APPEAL_DECIDED], APPEAL, "appeals-camunda.xes"),
+        [A.APPEAL_RECEIVED, A.RETRIEVE_CLAIM, A.REVIEW_APPEAL, A.CALC_REFUND, A.PAY_OUT],
+        [None, None, None, None, None, A.SEND_APPEAL_DECISION, A.APPEAL_DECIDED]], APPEAL, "appeals-camunda.xes"),
 }
+
+
+def events_of(layout: list) -> List[str]:
+    return [label for row in layout for label in row if label]
+
 
 GROUP = {"condition": "conditions", "response": "responses", "exclude": "excludes", "include": "includes",
          "milestone": "milestones"}
 
 
-def to_xml(path: str, title: str, events: List[str], rules: List[Rule]) -> None:
+def to_xml(path: str, title: str, layout: list, rules: List[Rule]) -> None:
     """A DCR Solutions file (the dcrgraphs.net format processdoctor opens): all events included, none
-    executed or pending, laid out on a grid of five columns."""
+    executed or pending, placed as the layout says."""
+    events = events_of(layout)
     ids = {label: f"Activity{i}" for i, label in enumerate(events)}
+    pos = {label: (col, row) for row, labels in enumerate(layout) for col, label in enumerate(labels) if label}
     root = ET.Element("dcrgraph", title=title, dataTypesStatus="hide", filterLevel="-1", insightFilter="false",
                       zoomLevel="-1", formGroupStyle="Normal", formLayoutStyle="Horizontal", graphBG="#f1f6fe",
                       graphType="0", exercise="false", version="1.1")
@@ -120,7 +130,8 @@ def to_xml(path: str, title: str, events: List[str], rules: List[Rule]) -> None:
         ET.SubElement(e, "precondition", message="")
         c = ET.SubElement(e, "custom")
         vis = ET.SubElement(c, "visualization")
-        ET.SubElement(vis, "location", xLoc=str(50 + (i % 5) * 220), yLoc=str(50 + (i // 5) * 240))
+        col, row = pos[label]
+        ET.SubElement(vis, "location", xLoc=str(50 + col * 230), yLoc=str(50 + row * 330))
         ET.SubElement(vis, "size", width="130", height="150")
         ET.SubElement(ET.SubElement(c, "roles"), "role").text = A.ROLES[label]
         for tag in ("groups", "phases"):
@@ -202,7 +213,8 @@ def replay(rules: List[Rule], events: List[str], trace: List[str]) -> List[str]:
 
 
 def check(log_dir: str) -> None:
-    for name, (_, events, rules, log) in GRAPHS.items():
+    for name, (_, layout, rules, log) in GRAPHS.items():
+        events = events_of(layout)
         path = os.path.join(log_dir, log)
         if not os.path.exists(path):
             print(f"{name}: no {log}")
@@ -223,9 +235,10 @@ def check(log_dir: str) -> None:
 
 
 def main() -> None:
-    for name, (title, events, rules, _) in GRAPHS.items():
+    for name, (title, layout, rules, _) in GRAPHS.items():
+        events = events_of(layout)
         assert all(s in events and t in events for _, s, t, _ in rules), name
-        to_xml(os.path.join(OUT, f"{name}.rules.dcr.xml"), title, events, rules)
+        to_xml(os.path.join(OUT, f"{name}.rules.dcr.xml"), title, layout, rules)
         print(f"{name}.rules.dcr.xml: {len(events)} events, {len(rules)} relations")
     if sys.argv[1:2] == ["--check"]:
         check(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "out"))
