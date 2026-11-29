@@ -7,7 +7,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="720" yLoc="20" />
+              <location xLoc="400" yLoc="20" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -37,7 +37,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="960" yLoc="20" />
+              <location xLoc="600" yLoc="20" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -67,7 +67,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="40" yLoc="220" />
+              <location xLoc="40" yLoc="240" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -97,7 +97,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="260" yLoc="220" />
+              <location xLoc="240" yLoc="240" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -127,7 +127,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="480" yLoc="220" />
+              <location xLoc="450" yLoc="240" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -157,7 +157,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="720" yLoc="500" />
+              <location xLoc="400" yLoc="460" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -187,7 +187,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="960" yLoc="500" />
+              <location xLoc="600" yLoc="460" />
               <size width="130" height="150" />
             </visualization>
             <roles>

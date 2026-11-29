@@ -91,26 +91,25 @@ APPEAL: List[Rule] = [
 ]
 
 # file name -> (title, layout, rules, exported log). The layout places each event (top left corner of a 130 x 150
-# box), drawn by hand around the relations: the main path left to right in the middle, a branch that only some
-# cases take above it, and the outcome every case must reach below it. The long relations into the outcome then
-# run under the main path instead of through its boxes, and the exclusions of a rejection fan down onto the steps
-# it cuts off.
+# box): the main path left to right in the middle, a branch that only some cases take above it, and the outcome
+# every case must reach below it. Within that, the positions were tuned for the fewest arrow crossings, corners and
+# small steps, even spacing in a row, and a compact drawing (scored with routes() and tangles()).
 GRAPHS = {
     "assess-disruption": ("Assess disruption - compliance rules", {
-        A.DELAY_REPORTED: (40, 200), A.COLLECT_DISRUPTION: (260, 200), A.DECIDE_EXCLUSION: (480, 200),
-        A.NOTIFY_PASSENGERS: (720, 20),
-        A.PUBLISH_ASSESSMENT: (720, 480), A.DISRUPTION_ASSESSED: (960, 480),
+        A.NOTIFY_PASSENGERS: (450, 20),
+        A.DELAY_REPORTED: (40, 240), A.COLLECT_DISRUPTION: (240, 240), A.DECIDE_EXCLUSION: (450, 240),
+        A.PUBLISH_ASSESSMENT: (380, 480), A.DISRUPTION_ASSESSED: (580, 480),
     }, ASSESS, "delay-cases-camunda.xes"),
     "decide-claim": ("Decide claim and pay out - compliance rules", {
-        A.REJECT_INVALID: (590, -60), A.REJECT_NOT_COVERED: (1140, -60),
-        A.CLAIM_SUBMITTED: (40, 300), A.CHECK_VALIDITY: (260, 300), A.MATCH_CLAIM: (480, 300),
-        A.DECIDE_GUARANTEE: (700, 300), A.CALC_REFUND: (920, 300), A.PAY_OUT: (1140, 300),
-        A.SEND_DECISION: (700, 600), A.CLAIM_DECIDED: (940, 600),
+        A.REJECT_INVALID: (770, 20), A.REJECT_NOT_COVERED: (1020, 20),
+        A.CLAIM_SUBMITTED: (40, 360), A.CHECK_VALIDITY: (240, 360), A.MATCH_CLAIM: (440, 360),
+        A.DECIDE_GUARANTEE: (640, 360), A.CALC_REFUND: (870, 360), A.PAY_OUT: (1090, 360),
+        A.SEND_DECISION: (580, 640), A.CLAIM_DECIDED: (790, 640),
     }, CLAIM, "claims-camunda.xes"),
     "handle-appeal": ("Handle appeal - compliance rules", {
-        A.CALC_REFUND: (720, 20), A.PAY_OUT: (960, 20),
-        A.APPEAL_RECEIVED: (40, 220), A.RETRIEVE_CLAIM: (260, 220), A.REVIEW_APPEAL: (480, 220),
-        A.SEND_APPEAL_DECISION: (720, 500), A.APPEAL_DECIDED: (960, 500),
+        A.CALC_REFUND: (400, 20), A.PAY_OUT: (600, 20),
+        A.APPEAL_RECEIVED: (40, 240), A.RETRIEVE_CLAIM: (240, 240), A.REVIEW_APPEAL: (450, 240),
+        A.SEND_APPEAL_DECISION: (400, 460), A.APPEAL_DECIDED: (600, 460),
     }, APPEAL, "appeals-camunda.xes"),
 }
 
@@ -252,6 +251,18 @@ def routes(layout: dict, rules: List[Rule]) -> List[List[Tuple[float, float]]]:
             f = (k + 1) / (len(uses) + 1)
             port[(i, end)] = ((x + W * f, y + (0 if side == "top" else H)) if horizontal
                               else (x + (W if side == "right" else 0), y + H * f))
+
+    # an arrow that is alone on a side moves its end there to line up with its other end, so it runs straight
+    for i, plan in plans.items():
+        if plan[0] != "band":
+            continue
+        _, s, t, _ = rules[i]
+        for end, (e, side), other in ((1, (t, plan[2]), 0), (0, (s, plan[1]), 1)):
+            x = layout[e][0]
+            ox = port[(i, other)][0]
+            if len(by_side[(e, side)]) == 1 and x + 12 <= ox <= x + W - 12:
+                port[(i, end)] = (ox, port[(i, end)][1])
+                break
 
     def geometry(lanes: dict) -> dict:
         out = {}
