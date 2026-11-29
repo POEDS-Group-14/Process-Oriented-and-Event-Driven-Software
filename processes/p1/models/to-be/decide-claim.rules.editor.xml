@@ -81,8 +81,8 @@
       </dcrDi:relation>
       <dcrDi:relation id="Relation_2_di" boardElement="Relation_2">
         <dcrDi:waypoint x="305" y="360" />
-        <dcrDi:waypoint x="305" y="187" />
-        <dcrDi:waypoint x="789" y="187" />
+        <dcrDi:waypoint x="305" y="200" />
+        <dcrDi:waypoint x="789" y="200" />
         <dcrDi:waypoint x="789" y="170" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_3_di" boardElement="Relation_3">
@@ -95,8 +95,8 @@
       </dcrDi:relation>
       <dcrDi:relation id="Relation_5_di" boardElement="Relation_5">
         <dcrDi:waypoint x="727" y="360" />
-        <dcrDi:waypoint x="727" y="256" />
-        <dcrDi:waypoint x="1046" y="256" />
+        <dcrDi:waypoint x="727" y="258" />
+        <dcrDi:waypoint x="1046" y="258" />
         <dcrDi:waypoint x="1046" y="170" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_6_di" boardElement="Relation_6">
@@ -105,26 +105,26 @@
       </dcrDi:relation>
       <dcrDi:relation id="Relation_7_di" boardElement="Relation_7">
         <dcrDi:waypoint x="807" y="170" />
-        <dcrDi:waypoint x="807" y="205" />
-        <dcrDi:waypoint x="483" y="205" />
+        <dcrDi:waypoint x="807" y="214" />
+        <dcrDi:waypoint x="483" y="214" />
         <dcrDi:waypoint x="483" y="360" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_8_di" boardElement="Relation_8">
         <dcrDi:waypoint x="844" y="170" />
-        <dcrDi:waypoint x="844" y="239" />
-        <dcrDi:waypoint x="683" y="239" />
+        <dcrDi:waypoint x="844" y="243" />
+        <dcrDi:waypoint x="683" y="243" />
         <dcrDi:waypoint x="683" y="360" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_9_di" boardElement="Relation_9">
         <dcrDi:waypoint x="863" y="170" />
-        <dcrDi:waypoint x="863" y="291" />
-        <dcrDi:waypoint x="913" y="291" />
+        <dcrDi:waypoint x="863" y="287" />
+        <dcrDi:waypoint x="913" y="287" />
         <dcrDi:waypoint x="913" y="360" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_10_di" boardElement="Relation_10">
         <dcrDi:waypoint x="881" y="170" />
-        <dcrDi:waypoint x="881" y="274" />
-        <dcrDi:waypoint x="1122" y="274" />
+        <dcrDi:waypoint x="881" y="272" />
+        <dcrDi:waypoint x="1122" y="272" />
         <dcrDi:waypoint x="1122" y="360" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_11_di" boardElement="Relation_11">
@@ -133,8 +133,8 @@
       </dcrDi:relation>
       <dcrDi:relation id="Relation_12_di" boardElement="Relation_12">
         <dcrDi:waypoint x="527" y="360" />
-        <dcrDi:waypoint x="527" y="222" />
-        <dcrDi:waypoint x="826" y="222" />
+        <dcrDi:waypoint x="527" y="229" />
+        <dcrDi:waypoint x="826" y="229" />
         <dcrDi:waypoint x="826" y="170" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_13_di" boardElement="Relation_13">
@@ -146,20 +146,20 @@
       </dcrDi:relation>
       <dcrDi:relation id="Relation_14_di" boardElement="Relation_14">
         <dcrDi:waypoint x="1155" y="360" />
-        <dcrDi:waypoint x="1155" y="343" />
-        <dcrDi:waypoint x="1098" y="343" />
+        <dcrDi:waypoint x="1155" y="330" />
+        <dcrDi:waypoint x="1098" y="330" />
         <dcrDi:waypoint x="1098" y="170" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_15_di" boardElement="Relation_15">
         <dcrDi:waypoint x="1072" y="170" />
-        <dcrDi:waypoint x="1072" y="308" />
-        <dcrDi:waypoint x="957" y="308" />
+        <dcrDi:waypoint x="1072" y="301" />
+        <dcrDi:waypoint x="957" y="301" />
         <dcrDi:waypoint x="957" y="360" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_16_di" boardElement="Relation_16">
         <dcrDi:waypoint x="1124" y="170" />
-        <dcrDi:waypoint x="1124" y="325" />
-        <dcrDi:waypoint x="1188" y="325" />
+        <dcrDi:waypoint x="1124" y="316" />
+        <dcrDi:waypoint x="1188" y="316" />
         <dcrDi:waypoint x="1188" y="360" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_17_di" boardElement="Relation_17">
@@ -190,20 +190,20 @@
       </dcrDi:relation>
       <dcrDi:relation id="Relation_22_di" boardElement="Relation_22">
         <dcrDi:waypoint x="1155" y="510" />
-        <dcrDi:waypoint x="1155" y="614" />
-        <dcrDi:waypoint x="684" y="614" />
+        <dcrDi:waypoint x="1155" y="610" />
+        <dcrDi:waypoint x="684" y="610" />
         <dcrDi:waypoint x="684" y="640" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_23_di" boardElement="Relation_23">
         <dcrDi:waypoint x="105" y="510" />
-        <dcrDi:waypoint x="105" y="562" />
-        <dcrDi:waypoint x="606" y="562" />
+        <dcrDi:waypoint x="105" y="563" />
+        <dcrDi:waypoint x="606" y="563" />
         <dcrDi:waypoint x="606" y="640" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_24_di" boardElement="Relation_24">
         <dcrDi:waypoint x="305" y="510" />
-        <dcrDi:waypoint x="305" y="536" />
-        <dcrDi:waypoint x="632" y="536" />
+        <dcrDi:waypoint x="305" y="540" />
+        <dcrDi:waypoint x="632" y="540" />
         <dcrDi:waypoint x="632" y="640" />
       </dcrDi:relation>
       <dcrDi:relation id="Relation_25_di" boardElement="Relation_25">

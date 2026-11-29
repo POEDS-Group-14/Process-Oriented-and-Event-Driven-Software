@@ -109,7 +109,7 @@ GRAPHS = {
     "handle-appeal": ("Handle appeal - compliance rules", {
         A.CALC_REFUND: (400, 20), A.PAY_OUT: (600, 20),
         A.APPEAL_RECEIVED: (40, 240), A.RETRIEVE_CLAIM: (240, 240), A.REVIEW_APPEAL: (450, 240),
-        A.SEND_APPEAL_DECISION: (400, 460), A.APPEAL_DECIDED: (600, 460),
+        A.SEND_APPEAL_DECISION: (400, 480), A.APPEAL_DECIDED: (600, 480),
     }, APPEAL, "appeals-camunda.xes"),
 }
 
@@ -284,9 +284,10 @@ def routes(layout: dict, rules: List[Rule]) -> List[List[Tuple[float, float]]]:
     def lanes_for(order: dict) -> dict:
         lanes = {}
         for g, members in order.items():
-            top, bottom = rows[g] + H, rows[g + 1]
+            # 30 clear of both rows, so every arrow meets its box in a vertical stub longer than its end marker
+            top, bottom = rows[g] + H + 30, rows[g + 1] - 30
             for k, i in enumerate(members):
-                lanes[i] = top + (bottom - top) * (k + 1) / (len(members) + 1)
+                lanes[i] = (top + bottom) / 2 if len(members) == 1 else top + (bottom - top) * k / (len(members) - 1)
         return lanes
 
     order = {g: sorted(m, key=lambda i: min(port[(i, 0)][0], port[(i, 1)][0])) for g, m in bands.items()}
