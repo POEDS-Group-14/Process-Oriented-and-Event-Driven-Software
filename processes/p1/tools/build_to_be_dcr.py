@@ -102,7 +102,7 @@ GRAPHS = {
         A.PUBLISH_ASSESSMENT: (720, 480), A.DISRUPTION_ASSESSED: (960, 480),
     }, ASSESS, "delay-cases-camunda.xes"),
     "decide-claim": ("Decide claim and pay out - compliance rules", {
-        A.REJECT_INVALID: (590, 20), A.REJECT_NOT_COVERED: (1030, 20),
+        A.REJECT_INVALID: (590, -60), A.REJECT_NOT_COVERED: (1140, -60),
         A.CLAIM_SUBMITTED: (40, 300), A.CHECK_VALIDITY: (260, 300), A.MATCH_CLAIM: (480, 300),
         A.DECIDE_GUARANTEE: (700, 300), A.CALC_REFUND: (920, 300), A.PAY_OUT: (1140, 300),
         A.SEND_DECISION: (700, 600), A.CLAIM_DECIDED: (940, 600),
@@ -212,38 +212,107 @@ def hits(pts: list, layout: dict, ends: tuple) -> List[str]:
 
 
 def routes(layout: dict, rules: List[Rule]) -> List[List[Tuple[float, float]]]:
-    """Waypoints of each rule's arrow: straight from box edge to box edge along the line between the centres,
-    parallel arrows a little apart when two rules join the same events, and a small loop on the top right
-    corner for an event that excludes itself. An arrow that would cross another box bends at a right angle
-    instead: out of the bottom (or top) of its source, then across into the side of its target."""
-    pairs = defaultdict(list)
-    for i, (_, s, t, _) in enumerate(rules):
-        pairs[frozenset((s, t))].append(i)
-    out = []
+    """Waypoints of each rule's arrow, all of them horizontal and vertical segments. Events on one row with
+    nothing between them are joined side to side; any other arrow leaves its source on the side facing the
+    target's row, runs along its own lane in the empty band between the rows, and enters its target from that
+    band. Arrows share no segment: they leave a side spread out in the order of where they go, and the lanes in
+    a band are ordered to cross as little as possible. An event that excludes itself gets a small loop on a free
+    corner."""
+    rows = sorted({y for _, y in layout.values()})
+    row_of = {e: rows.index(y) for e, (_, y) in layout.items()}
+    centre = {e: (x + W / 2, y + H / 2) for e, (x, y) in layout.items()}
+    plans = {}  # rule index -> ("side", source side, target side) or ("band", source side, target side, band)
     for i, (_, s, t, _) in enumerate(rules):
         if s == t:
-            out.append(None)  # placed below, once the other arrows' ends are known
             continue
-        (sx, sy), (tx, ty) = [(layout[e][0] + W / 2, layout[e][1] + H / 2) for e in (s, t)]
-        dx, dy = tx - sx, ty - sy
-        length = (dx * dx + dy * dy) ** 0.5
-        group = pairs[frozenset((s, t))]
-        # the offset is measured in one direction for the pair, so A->B and B->A land on different sides
-        sign = 1 if s < t else -1
-        off = (group.index(i) - (len(group) - 1) / 2) * 16 * sign
-        nx, ny = -dy / length * off, dx / length * off
-        scale = min(W / 2 / abs(dx) if dx else float("inf"), H / 2 / abs(dy) if dy else float("inf"))
-        pts = [(sx + nx + dx * scale, sy + ny + dy * scale), (tx + nx - dx * scale, ty + ny - dy * scale)]
-        if hits(pts, layout, (s, t)) and dy:
-            down = 1 if dy > 0 else -1
-            side = tx - W / 2 if dx > 0 else tx + W / 2
-            pts = [(sx + off, sy + down * H / 2), (sx + off, ty + off), (side, ty + off)]
-        out.append(pts)
-    ends = [p for pts in out if pts for p in (pts[0], pts[-1])]
-    for i, (_, s, _, _) in enumerate(rules):
-        if out[i] is None:
-            out[i] = self_loop(layout[s], ends)
-    return out
+        rs, rt, (sx, _), (tx, _) = row_of[s], row_of[t], layout[s], layout[t]
+        if rs == rt and not any(row_of[e] == rs and min(sx, tx) < x < max(sx, tx) for e, (x, _) in layout.items()):
+            plans[i] = ("side", "right", "left") if tx > sx else ("side", "left", "right")
+        elif rt > rs:
+            plans[i] = ("band", "bottom", "top", rt - 1)  # band g lies between row g and row g + 1
+        elif rt < rs:
+            plans[i] = ("band", "top", "bottom", rt)
+        elif rs + 1 < len(rows):
+            plans[i] = ("band", "bottom", "bottom", rs)
+        else:
+            plans[i] = ("band", "top", "top", rs - 1)
+
+    # where each arrow touches its boxes: spread along the side, in the order of the other end
+    port = {}
+    by_side = defaultdict(list)
+    for i, plan in plans.items():
+        _, s, t, _ = rules[i]
+        by_side[(s, plan[1])].append((i, 0, t))
+        by_side[(t, plan[2])].append((i, 1, s))
+    for (e, side), uses in by_side.items():
+        x, y = layout[e]
+        horizontal = side in ("top", "bottom")
+        uses.sort(key=lambda u: (centre[u[2]][0 if horizontal else 1], u[0]))
+        for k, (i, end, _) in enumerate(uses):
+            f = (k + 1) / (len(uses) + 1)
+            port[(i, end)] = ((x + W * f, y + (0 if side == "top" else H)) if horizontal
+                              else (x + (W if side == "right" else 0), y + H * f))
+
+    def geometry(lanes: dict) -> dict:
+        out = {}
+        for i, plan in plans.items():
+            (ax, ay), (bx, by) = port[(i, 0)], port[(i, 1)]
+            if plan[0] == "side":
+                mid = (ax + bx) / 2
+                out[i] = [(ax, ay), (bx, by)] if ay == by else [(ax, ay), (mid, ay), (mid, by), (bx, by)]
+            else:
+                lane = lanes[i]
+                out[i] = [(ax, ay), (bx, by)] if ax == bx else [(ax, ay), (ax, lane), (bx, lane), (bx, by)]
+        return out
+
+    bands = defaultdict(list)
+    for i, plan in plans.items():
+        if plan[0] == "band":
+            bands[plan[3]].append(i)
+
+    def lanes_for(order: dict) -> dict:
+        lanes = {}
+        for g, members in order.items():
+            top, bottom = rows[g] + H, rows[g + 1]
+            for k, i in enumerate(members):
+                lanes[i] = top + (bottom - top) * (k + 1) / (len(members) + 1)
+        return lanes
+
+    order = {g: sorted(m, key=lambda i: min(port[(i, 0)][0], port[(i, 1)][0])) for g, m in bands.items()}
+    best = tangles(geometry(lanes_for(order)).values())
+    improved = True
+    while improved:  # swap neighbouring lanes while that untangles anything
+        improved = False
+        for g, members in order.items():
+            for k in range(len(members) - 1):
+                members[k], members[k + 1] = members[k + 1], members[k]
+                score = tangles(geometry(lanes_for(order)).values())
+                if score < best:
+                    best, improved = score, True
+                else:
+                    members[k], members[k + 1] = members[k + 1], members[k]
+    drawn = geometry(lanes_for(order))
+    ends = [p for pts in drawn.values() for p in (pts[0], pts[-1])]
+    return [drawn[i] if i in drawn else self_loop(layout[s], ends) for i, (_, s, _, _) in enumerate(rules)]
+
+
+def tangles(paths) -> int:
+    """How many times the arrows cross each other, with a segment two arrows share counting ten times."""
+    segs = [(n, a, b) for n, pts in enumerate(paths) for a, b in zip(pts, pts[1:])]
+    count = 0
+    for k, (n, (ax, ay), (bx, by)) in enumerate(segs):
+        for m, (cx, cy), (dx, dy) in segs[k + 1:]:
+            if n == m:
+                continue
+            if ax == bx and cy == dy and min(cx, dx) < ax < max(cx, dx) and min(ay, by) < cy < max(ay, by):
+                count += 1
+            elif ay == by and cx == dx and min(ax, bx) < cx < max(ax, bx) and min(cy, dy) < ay < max(cy, dy):
+                count += 1
+            elif ax == bx == cx == dx and max(min(ay, by), min(cy, dy)) < min(max(ay, by), max(cy, dy)):
+                count += 10
+            elif ay == by == cy == dy and max(min(ax, bx), min(cx, dx)) < min(max(ax, bx), max(cx, dx)):
+                count += 10
+    return count
 
 
 def self_loop(box: tuple, ends: list) -> List[Tuple[float, float]]:
@@ -251,18 +320,20 @@ def self_loop(box: tuple, ends: list) -> List[Tuple[float, float]]:
     right, top left, bottom left) where no other arrow starts or ends."""
     x, y = box
     for cx, cy in ((x + W, y), (x + W, y + H), (x, y), (x, y + H)):
-        hx, vy = (-35 if cx > x else 35), (35 if cy == y else -35)  # along the top/bottom edge, down/up the side
-        out_x, out_y = (28 if cx > x else -28), (-28 if cy == y else 28)  # how far the loop stands off the box
+        hx, vy = (-30 if cx > x else 30), (30 if cy == y else -30)  # along the top/bottom edge, down/up the side
+        out_x, out_y = (24 if cx > x else -24), (-24 if cy == y else 24)  # how far the loop stands off the box
         loop = [(cx + hx, cy), (cx + hx, cy + out_y), (cx + out_x, cy + out_y), (cx + out_x, cy + vy), (cx, cy + vy)]
-        if all(abs(ex - lx) + abs(ey - ly) > 45 for ex, ey in ends for lx, ly in (loop[0], loop[-1])):
+        if all(abs(ex - lx) + abs(ey - ly) > 40 for ex, ey in ends for lx, ly in (loop[0], loop[-1])):
             return loop
     return loop
 
 
 def crossings(layout: dict, rules: List[Rule]) -> List[str]:
-    """Arrows that still pass through the box of an event they do not join."""
-    return [f"{kind} {s} -> {t} crosses {e}" for (kind, s, t, _), pts in zip(rules, routes(layout, rules))
-            for e in hits(pts, layout, (s, t))]
+    """Arrows that pass through the box of an event they do not join, and how often arrows cross."""
+    paths = routes(layout, rules)
+    found = [f"{kind} {s} -> {t} crosses {e}" for (kind, s, t, _), pts in zip(rules, paths)
+             for e in hits(pts, layout, (s, t))]
+    return found + [f"{tangles(paths)} arrow crossings"]
 
 
 def to_editor_xml(path: str, layout: dict, rules: List[Rule]) -> None:

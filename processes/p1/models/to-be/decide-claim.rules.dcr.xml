@@ -7,7 +7,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="590" yLoc="20" />
+              <location xLoc="590" yLoc="-60" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -37,7 +37,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="1030" yLoc="20" />
+              <location xLoc="1140" yLoc="-60" />
               <size width="130" height="150" />
             </visualization>
             <roles>
