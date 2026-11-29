@@ -7,11 +7,11 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="50" yLoc="50" />
+              <location xLoc="720" yLoc="20" />
               <size width="130" height="150" />
             </visualization>
             <roles>
-              <role>Passenger</role>
+              <role>Claims system</role>
             </roles>
             <groups>
               <group />
@@ -37,11 +37,11 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="280" yLoc="50" />
+              <location xLoc="960" yLoc="20" />
               <size width="130" height="150" />
             </visualization>
             <roles>
-              <role>Claims system</role>
+              <role>Finance</role>
             </roles>
             <groups>
               <group />
@@ -67,11 +67,11 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="510" yLoc="50" />
+              <location xLoc="40" yLoc="220" />
               <size width="130" height="150" />
             </visualization>
             <roles>
-              <role>Case worker</role>
+              <role>Passenger</role>
             </roles>
             <groups>
               <group />
@@ -97,7 +97,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="740" yLoc="50" />
+              <location xLoc="260" yLoc="220" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -127,11 +127,11 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="970" yLoc="50" />
+              <location xLoc="480" yLoc="220" />
               <size width="130" height="150" />
             </visualization>
             <roles>
-              <role>Finance</role>
+              <role>Case worker</role>
             </roles>
             <groups>
               <group />
@@ -157,7 +157,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="1200" yLoc="380" />
+              <location xLoc="720" yLoc="500" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -187,7 +187,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="1430" yLoc="380" />
+              <location xLoc="960" yLoc="500" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -219,20 +219,20 @@
         <externalEvents />
       </distribution>
       <labels>
+        <label id="Calculate refund" />
+        <label id="Pay out refund" />
         <label id="Appeal received" />
         <label id="Retrieve claim and evidence" />
         <label id="Review appeal" />
-        <label id="Calculate refund" />
-        <label id="Pay out refund" />
         <label id="Send appeal decision" />
         <label id="Appeal decided" />
       </labels>
       <labelMappings>
-        <labelMapping eventId="Activity0" labelId="Appeal received" />
-        <labelMapping eventId="Activity1" labelId="Retrieve claim and evidence" />
-        <labelMapping eventId="Activity2" labelId="Review appeal" />
-        <labelMapping eventId="Activity3" labelId="Calculate refund" />
-        <labelMapping eventId="Activity4" labelId="Pay out refund" />
+        <labelMapping eventId="Activity0" labelId="Calculate refund" />
+        <labelMapping eventId="Activity1" labelId="Pay out refund" />
+        <labelMapping eventId="Activity2" labelId="Appeal received" />
+        <labelMapping eventId="Activity3" labelId="Retrieve claim and evidence" />
+        <labelMapping eventId="Activity4" labelId="Review appeal" />
         <labelMapping eventId="Activity5" labelId="Send appeal decision" />
         <labelMapping eventId="Activity6" labelId="Appeal decided" />
       </labelMappings>
@@ -261,25 +261,25 @@
     </resources>
     <constraints>
       <conditions>
-        <condition sourceId="Activity0" targetId="Activity1" filterLevel="1" description="P1 the claim is retrieved for a received appeal" time="" groups="" />
-        <condition sourceId="Activity1" targetId="Activity2" filterLevel="1" description="P1 the case worker sees the claim and its evidence" time="" groups="" />
-        <condition sourceId="Activity2" targetId="Activity3" filterLevel="1" description="P2 no refund without a person reviewing the appeal" time="" groups="" />
-        <condition sourceId="Activity3" targetId="Activity4" filterLevel="1" description="P2 the capped amount is calculated before it is paid" time="" groups="" />
-        <condition sourceId="Activity2" targetId="Activity5" filterLevel="1" description="P4 the decision follows the review" time="" groups="" />
+        <condition sourceId="Activity2" targetId="Activity3" filterLevel="1" description="P1 the claim is retrieved for a received appeal" time="" groups="" />
+        <condition sourceId="Activity3" targetId="Activity4" filterLevel="1" description="P1 the case worker sees the claim and its evidence" time="" groups="" />
+        <condition sourceId="Activity4" targetId="Activity0" filterLevel="1" description="P2 no refund without a person reviewing the appeal" time="" groups="" />
+        <condition sourceId="Activity0" targetId="Activity1" filterLevel="1" description="P2 the capped amount is calculated before it is paid" time="" groups="" />
+        <condition sourceId="Activity4" targetId="Activity5" filterLevel="1" description="P4 the decision follows the review" time="" groups="" />
         <condition sourceId="Activity5" targetId="Activity6" filterLevel="1" description="P4 the case ends after the decision is sent" time="" groups="" />
       </conditions>
       <responses>
-        <response sourceId="Activity3" targetId="Activity4" filterLevel="1" description="P3 an upheld appeal must be paid" time="" groups="" />
-        <response sourceId="Activity0" targetId="Activity5" filterLevel="1" description="P4 every appeal gets a decision" time="" groups="" />
+        <response sourceId="Activity0" targetId="Activity1" filterLevel="1" description="P3 an upheld appeal must be paid" time="" groups="" />
+        <response sourceId="Activity2" targetId="Activity5" filterLevel="1" description="P4 every appeal gets a decision" time="" groups="" />
       </responses>
       <coresponces />
       <excludes>
-        <exclude sourceId="Activity4" targetId="Activity4" filterLevel="1" description="P3 at most one payout per appeal" time="" groups="" />
+        <exclude sourceId="Activity1" targetId="Activity1" filterLevel="1" description="P3 at most one payout per appeal" time="" groups="" />
         <exclude sourceId="Activity5" targetId="Activity5" filterLevel="1" description="P4 one decision per appeal" time="" groups="" />
       </excludes>
       <includes />
       <milestones>
-        <milestone sourceId="Activity4" targetId="Activity5" filterLevel="1" description="P3 no decision is sent while the payout is open" time="" groups="" />
+        <milestone sourceId="Activity1" targetId="Activity5" filterLevel="1" description="P3 no decision is sent while the payout is open" time="" groups="" />
       </milestones>
       <updates />
       <spawns />

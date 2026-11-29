@@ -7,7 +7,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="50" yLoc="50" />
+              <location xLoc="40" yLoc="200" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -37,7 +37,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="280" yLoc="50" />
+              <location xLoc="260" yLoc="200" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -67,7 +67,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="510" yLoc="50" />
+              <location xLoc="480" yLoc="200" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -97,7 +97,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="740" yLoc="50" />
+              <location xLoc="720" yLoc="20" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -127,7 +127,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="970" yLoc="380" />
+              <location xLoc="720" yLoc="480" />
               <size width="130" height="150" />
             </visualization>
             <roles>
@@ -157,7 +157,7 @@
           <precondition message="" />
           <custom>
             <visualization>
-              <location xLoc="1200" yLoc="380" />
+              <location xLoc="960" yLoc="480" />
               <size width="130" height="150" />
             </visualization>
             <roles>

@@ -1,9 +1,10 @@
-// Render DCR graphs (DCR Solutions XML) to PDF with processdoctor.compute.dtu.dk's own editor (DCR-JS), so the
-// pictures are the course tool's drawing, with no styling of our own.
+// Render DCR graphs to PDF with processdoctor.compute.dtu.dk's own editor (DCR-JS), so the pictures are the
+// course tool's drawing, with no styling of our own.
 //
-//   cd tools/render && npm install && node render_dcr.mjs ../../models/to-be/*.rules.dcr.xml
+//   cd tools/render && npm install && node render_dcr.mjs ../../models/to-be/*.rules.editor.xml
 //
-// Writes <name>.pdf next to each file (name without .xml), one A4 landscape page. Opens the site in headless
+// Takes the editor's own format (<name>.editor.xml, with the arrows' routes) or DCR Solutions XML
+// (<name>.dcr.xml, which the editor lays out itself), and writes <name>.dcr.pdf next to it, one A4 landscape page. Opens the site in headless
 // Chrome (CHROME to point elsewhere), so it needs the network. The file is copied to the temp folder first:
 // macOS does not let a Chrome started from a script read ~/Documents, and the upload then fails without an error.
 import fs from "node:fs";
@@ -28,7 +29,8 @@ async function render(browser, file) {
   const [open] = await page.$$("xpath/.//*[normalize-space(text())='Open']");
   await open.click();
   await wait(800);
-  const [label] = await page.$$("xpath/.//label[normalize-space(.)='Open DCR Solution XML']");
+  const kind = file.endsWith(".editor.xml") ? "Open Editor XML" : "Open DCR Solution XML";
+  const [label] = await page.$$(`xpath/.//label[normalize-space(.)='${kind}']`);
   const copy = path.join(os.tmpdir(), path.basename(file));
   fs.copyFileSync(file, copy);
   await (await label.evaluateHandle((l) => l.control)).uploadFile(copy);
@@ -53,7 +55,7 @@ async function render(browser, file) {
     style.textContent = "@page { size: A4 landscape; margin: 10mm; } html, body { margin: 0; background: #fff; }";
     document.head.append(style);
   });
-  const out = file.replace(/\.xml$/, "") + ".pdf";
+  const out = file.replace(/\.(editor|dcr)\.xml$/, "") + ".dcr.pdf";
   await page.pdf({ path: out, preferCSSPageSize: true, printBackground: true });
   await page.close();
   return out;

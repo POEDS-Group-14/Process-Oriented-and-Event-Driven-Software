@@ -1,7 +1,9 @@
 """Generate the DCR compliance rules of the TO-BE processes for processdoctor.compute.dtu.dk.
 
   uv run --project service python tools/build_to_be_dcr.py
-      -> models/to-be/<process>.rules.dcr.xml, one graph per executable process
+      -> models/to-be/<process>.rules.dcr.xml, one graph per executable process (DCR Solutions XML, for the
+         Conformance view and dcrgraphs.net), and <process>.rules.editor.xml, the same graph in processdoctor's
+         editor format with the arrows routed, for the pictures (tools/render/render_dcr.mjs)
   uv run --project service python tools/build_to_be_dcr.py --check out
       also replays out/<log>.xes (from `rejsegaranti export`) against each graph, as a local pre-check
 
@@ -88,37 +90,44 @@ APPEAL: List[Rule] = [
     ("condition", A.SEND_APPEAL_DECISION, A.APPEAL_DECIDED, "P4 the case ends after the decision is sent"),
 ]
 
-# file name -> (title, layout, rules, exported log). The layout is rows of events (None leaves a column empty), as
-# in the BPMN models: the main path in the first row; the alternatives in the second, under the step they replace,
-# and the last steps after it, so the long relations to them do not run through the boxes in between.
+# file name -> (title, layout, rules, exported log). The layout places each event (top left corner of a 130 x 150
+# box), drawn by hand around the relations: the main path left to right in the middle, a branch that only some
+# cases take above it, and the outcome every case must reach below it. The long relations into the outcome then
+# run under the main path instead of through its boxes, and the exclusions of a rejection fan down onto the steps
+# it cuts off.
 GRAPHS = {
-    "assess-disruption": ("Assess disruption - compliance rules", [
-        [A.DELAY_REPORTED, A.COLLECT_DISRUPTION, A.DECIDE_EXCLUSION, A.NOTIFY_PASSENGERS],
-        [None, None, None, None, A.PUBLISH_ASSESSMENT, A.DISRUPTION_ASSESSED]], ASSESS, "delay-cases-camunda.xes"),
-    "decide-claim": ("Decide claim and pay out - compliance rules", [
-        [A.CLAIM_SUBMITTED, A.CHECK_VALIDITY, A.MATCH_CLAIM, A.DECIDE_GUARANTEE, A.CALC_REFUND, A.PAY_OUT],
-        [None, None, A.REJECT_INVALID, None, A.REJECT_NOT_COVERED, None, A.SEND_DECISION, A.CLAIM_DECIDED]],
-        CLAIM, "claims-camunda.xes"),
-    "handle-appeal": ("Handle appeal - compliance rules", [
-        [A.APPEAL_RECEIVED, A.RETRIEVE_CLAIM, A.REVIEW_APPEAL, A.CALC_REFUND, A.PAY_OUT],
-        [None, None, None, None, None, A.SEND_APPEAL_DECISION, A.APPEAL_DECIDED]], APPEAL, "appeals-camunda.xes"),
+    "assess-disruption": ("Assess disruption - compliance rules", {
+        A.DELAY_REPORTED: (40, 200), A.COLLECT_DISRUPTION: (260, 200), A.DECIDE_EXCLUSION: (480, 200),
+        A.NOTIFY_PASSENGERS: (720, 20),
+        A.PUBLISH_ASSESSMENT: (720, 480), A.DISRUPTION_ASSESSED: (960, 480),
+    }, ASSESS, "delay-cases-camunda.xes"),
+    "decide-claim": ("Decide claim and pay out - compliance rules", {
+        A.REJECT_INVALID: (590, 20), A.REJECT_NOT_COVERED: (1030, 20),
+        A.CLAIM_SUBMITTED: (40, 300), A.CHECK_VALIDITY: (260, 300), A.MATCH_CLAIM: (480, 300),
+        A.DECIDE_GUARANTEE: (700, 300), A.CALC_REFUND: (920, 300), A.PAY_OUT: (1140, 300),
+        A.SEND_DECISION: (700, 600), A.CLAIM_DECIDED: (940, 600),
+    }, CLAIM, "claims-camunda.xes"),
+    "handle-appeal": ("Handle appeal - compliance rules", {
+        A.CALC_REFUND: (720, 20), A.PAY_OUT: (960, 20),
+        A.APPEAL_RECEIVED: (40, 220), A.RETRIEVE_CLAIM: (260, 220), A.REVIEW_APPEAL: (480, 220),
+        A.SEND_APPEAL_DECISION: (720, 500), A.APPEAL_DECIDED: (960, 500),
+    }, APPEAL, "appeals-camunda.xes"),
 }
 
 
-def events_of(layout: list) -> List[str]:
-    return [label for row in layout for label in row if label]
+def events_of(layout: dict) -> List[str]:
+    return list(layout)
 
 
 GROUP = {"condition": "conditions", "response": "responses", "exclude": "excludes", "include": "includes",
          "milestone": "milestones"}
 
 
-def to_xml(path: str, title: str, layout: list, rules: List[Rule]) -> None:
+def to_xml(path: str, title: str, layout: dict, rules: List[Rule]) -> None:
     """A DCR Solutions file (the dcrgraphs.net format processdoctor opens): all events included, none
     executed or pending, placed as the layout says."""
     events = events_of(layout)
     ids = {label: f"Activity{i}" for i, label in enumerate(events)}
-    pos = {label: (col, row) for row, labels in enumerate(layout) for col, label in enumerate(labels) if label}
     root = ET.Element("dcrgraph", title=title, dataTypesStatus="hide", filterLevel="-1", insightFilter="false",
                       zoomLevel="-1", formGroupStyle="Normal", formLayoutStyle="Horizontal", graphBG="#f1f6fe",
                       graphType="0", exercise="false", version="1.1")
@@ -130,8 +139,8 @@ def to_xml(path: str, title: str, layout: list, rules: List[Rule]) -> None:
         ET.SubElement(e, "precondition", message="")
         c = ET.SubElement(e, "custom")
         vis = ET.SubElement(c, "visualization")
-        col, row = pos[label]
-        ET.SubElement(vis, "location", xLoc=str(50 + col * 230), yLoc=str(50 + row * 330))
+        x, y = layout[label]
+        ET.SubElement(vis, "location", xLoc=str(x), yLoc=str(y))
         ET.SubElement(vis, "size", width="130", height="150")
         ET.SubElement(ET.SubElement(c, "roles"), "role").text = A.ROLES[label]
         for tag in ("groups", "phases"):
@@ -188,6 +197,103 @@ def to_xml(path: str, title: str, layout: list, rules: List[Rule]) -> None:
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
+W, H = 130, 150  # an event's box
+
+
+def hits(pts: list, layout: dict, ends: tuple) -> List[str]:
+    """The events (other than the arrow's own) whose box the polyline passes through."""
+    out = []
+    for e, (x, y) in layout.items():
+        if e not in ends and any(
+                x - 4 < ax + (bx - ax) * k / 40 < x + W + 4 and y - 4 < ay + (by - ay) * k / 40 < y + H + 4
+                for (ax, ay), (bx, by) in zip(pts, pts[1:]) for k in range(41)):
+            out.append(e)
+    return out
+
+
+def routes(layout: dict, rules: List[Rule]) -> List[List[Tuple[float, float]]]:
+    """Waypoints of each rule's arrow: straight from box edge to box edge along the line between the centres,
+    parallel arrows a little apart when two rules join the same events, and a small loop on the top right
+    corner for an event that excludes itself. An arrow that would cross another box bends at a right angle
+    instead: out of the bottom (or top) of its source, then across into the side of its target."""
+    pairs = defaultdict(list)
+    for i, (_, s, t, _) in enumerate(rules):
+        pairs[frozenset((s, t))].append(i)
+    out = []
+    for i, (_, s, t, _) in enumerate(rules):
+        if s == t:
+            out.append(None)  # placed below, once the other arrows' ends are known
+            continue
+        (sx, sy), (tx, ty) = [(layout[e][0] + W / 2, layout[e][1] + H / 2) for e in (s, t)]
+        dx, dy = tx - sx, ty - sy
+        length = (dx * dx + dy * dy) ** 0.5
+        group = pairs[frozenset((s, t))]
+        # the offset is measured in one direction for the pair, so A->B and B->A land on different sides
+        sign = 1 if s < t else -1
+        off = (group.index(i) - (len(group) - 1) / 2) * 16 * sign
+        nx, ny = -dy / length * off, dx / length * off
+        scale = min(W / 2 / abs(dx) if dx else float("inf"), H / 2 / abs(dy) if dy else float("inf"))
+        pts = [(sx + nx + dx * scale, sy + ny + dy * scale), (tx + nx - dx * scale, ty + ny - dy * scale)]
+        if hits(pts, layout, (s, t)) and dy:
+            down = 1 if dy > 0 else -1
+            side = tx - W / 2 if dx > 0 else tx + W / 2
+            pts = [(sx + off, sy + down * H / 2), (sx + off, ty + off), (side, ty + off)]
+        out.append(pts)
+    ends = [p for pts in out if pts for p in (pts[0], pts[-1])]
+    for i, (_, s, _, _) in enumerate(rules):
+        if out[i] is None:
+            out[i] = self_loop(layout[s], ends)
+    return out
+
+
+def self_loop(box: tuple, ends: list) -> List[Tuple[float, float]]:
+    """A small loop out of the top or bottom edge and back into the side, on the first corner (top right, bottom
+    right, top left, bottom left) where no other arrow starts or ends."""
+    x, y = box
+    for cx, cy in ((x + W, y), (x + W, y + H), (x, y), (x, y + H)):
+        hx, vy = (-35 if cx > x else 35), (35 if cy == y else -35)  # along the top/bottom edge, down/up the side
+        out_x, out_y = (28 if cx > x else -28), (-28 if cy == y else 28)  # how far the loop stands off the box
+        loop = [(cx + hx, cy), (cx + hx, cy + out_y), (cx + out_x, cy + out_y), (cx + out_x, cy + vy), (cx, cy + vy)]
+        if all(abs(ex - lx) + abs(ey - ly) > 45 for ex, ey in ends for lx, ly in (loop[0], loop[-1])):
+            return loop
+    return loop
+
+
+def crossings(layout: dict, rules: List[Rule]) -> List[str]:
+    """Arrows that still pass through the box of an event they do not join."""
+    return [f"{kind} {s} -> {t} crosses {e}" for (kind, s, t, _), pts in zip(rules, routes(layout, rules))
+            for e in hits(pts, layout, (s, t))]
+
+
+def to_editor_xml(path: str, layout: dict, rules: List[Rule]) -> None:
+    """The same graph as processdoctor's own editor (DCR-JS) saves it, with the arrows routed by routes()."""
+    events = events_of(layout)
+    ids = {label: f"Event_{i}" for i, label in enumerate(events)}
+    ET.register_namespace("dcr", "http://tk/schema/dcr")
+    ET.register_namespace("dcrDi", "http://tk/schema/dcrDi")
+    ET.register_namespace("dc", "http://www.omg.org/spec/DD/20100524/DC")
+    dcr, di, dc = "{http://tk/schema/dcr}", "{http://tk/schema/dcrDi}", "{http://www.omg.org/spec/DD/20100524/DC}"
+    root = ET.Element(dcr + "definitions")
+    graph = ET.SubElement(root, dcr + "dcrGraph", id="dcrGraph")
+    for label in events:
+        ET.SubElement(graph, dcr + "event", id=ids[label], role=A.ROLES[label], description=label, included="true",
+                      executed="false", pending="false", enabled="false")
+    for i, (kind, s, t, _) in enumerate(rules):
+        ET.SubElement(graph, dcr + "relation", id=f"Relation_{i}", type=kind, sourceRef=ids[s], targetRef=ids[t])
+    plane = ET.SubElement(ET.SubElement(root, di + "dcrRootBoard", id="RootBoard"), di + "dcrPlane", id="Plane",
+                          boardElement="dcrGraph")
+    for label in events:
+        x, y = layout[label]
+        shape = ET.SubElement(plane, di + "dcrShape", id=ids[label] + "_di", boardElement=ids[label])
+        ET.SubElement(shape, dc + "Bounds", x=str(x), y=str(y), width=str(W), height=str(H))
+    for i, pts in enumerate(routes(layout, rules)):
+        rel = ET.SubElement(plane, di + "relation", id=f"Relation_{i}_di", boardElement=f"Relation_{i}")
+        for px, py in pts:
+            ET.SubElement(rel, di + "waypoint", x=str(round(px)), y=str(round(py)))
+    ET.indent(root)
+    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+
+
 def replay(rules: List[Rule], events: List[str], trace: List[str]) -> List[str]:
     """Standard DCR semantics from the initial marking; returns the violations (empty = accepted)."""
     rel: Dict[str, Dict[str, Set[str]]] = {k: defaultdict(set) for k in GROUP}
@@ -239,7 +345,10 @@ def main() -> None:
         events = events_of(layout)
         assert all(s in events and t in events for _, s, t, _ in rules), name
         to_xml(os.path.join(OUT, f"{name}.rules.dcr.xml"), title, layout, rules)
-        print(f"{name}.rules.dcr.xml: {len(events)} events, {len(rules)} relations")
+        to_editor_xml(os.path.join(OUT, f"{name}.rules.editor.xml"), layout, rules)
+        print(f"{name}.rules.dcr.xml, .rules.editor.xml: {len(events)} events, {len(rules)} relations")
+        for c in crossings(layout, rules):
+            print("  layout: " + c)
     if sys.argv[1:2] == ["--check"]:
         check(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "out"))
 
