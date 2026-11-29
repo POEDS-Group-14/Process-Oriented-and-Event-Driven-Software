@@ -15,10 +15,14 @@ define stream IncidentStream (incidentId string, type string, minutes double, ti
 define stream WeatherObservationStream (observedAt string, validTo string, windSpeed double, windGust double,
                                         rain1h double, snow1h double);
 
--- In from Camunda: the bridge's CepSink posts every outcome (CEP_URL), whatever its type.
+-- In from Camunda: the bridge's CepSink posts every outcome (CEP_URL), whatever its type. The event types carry
+-- different fields, so the ones used here are picked by path and the rest ignored.
 
 @source(type='http', receiver.url='http://127.0.0.1:8006/outcomes', basic.auth.enabled='false',
-        @map(type='json', fail.on.missing.attribute='false'))
+        @map(type='json', fail.on.missing.attribute='false',
+             @attributes(eventType='$.event.eventType', emittedAt='$.event.emittedAt', delayId='$.event.delayId',
+                         claimId='$.event.claimId', outcome='$.event.outcome', payoutDkk='$.event.payoutDkk',
+                         reason='$.event.reason', reprocessed='$.event.reprocessed')))
 define stream OutcomeStream (eventType string, emittedAt string, delayId string, claimId string, outcome string,
                              payoutDkk double, reason string, reprocessed bool);
 
