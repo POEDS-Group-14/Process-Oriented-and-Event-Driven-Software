@@ -1,7 +1,9 @@
 """Build XES event logs from Camunda history (issue #11).
 
-One trace per process instance (case id = business key: delayId or
-claimId). Events are the completed tasks (business rule tasks included),
+One trace per process instance (case id = the process instance id; the
+business key, delayId or claimId, is a trace attribute). The business key
+is not unique: `replay` starts a second instance for the same delay or claim,
+and processdoctor merges traces that share a name into one case. Events are the completed tasks (business rule tasks included),
 milestone (intermediate throw) events and start/end events; gateways are
 left out. The roles for the org:resource attribute are activities.ROLES.
 """
@@ -36,8 +38,10 @@ def traces_from_camunda(cam: Camunda, key: str, finished_only: bool = True) -> L
         v = cam.variables(pi["id"])
         attrs = {k: v.get(k) for k in ATTRS if v.get(k) is not None}
         attrs["processInstanceId"] = pi["id"]
+        if pi.get("businessKey"):
+            attrs["businessKey"] = pi["businessKey"]
         out.append({
-            "id": pi.get("businessKey") or pi["id"],
+            "id": pi["id"],
             "attrs": attrs,
             "events": [{"name": a["activityName"], "time": a["endTime"],
                         "attrs": {"activityType": a["activityType"]}} for a in acts],

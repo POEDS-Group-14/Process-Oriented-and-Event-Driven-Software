@@ -215,6 +215,9 @@ def check(log_dir: str) -> None:
             kinds.update(p)
         variants = len({tuple(e["name"] for e in t["events"]) for t in traces})
         print(f"{name}: {len(traces)} traces, {variants} variants, {bad} violating")
+        shared = len(traces) - len({t["id"] for t in traces})
+        if shared:  # processdoctor would merge them into one case, so its result would differ from this one
+            print(f"  warning: {shared} traces share a name with another; export again with unique case ids")
         for k, n in kinds.most_common():
             print(f"  {n:5} {k}")
 
