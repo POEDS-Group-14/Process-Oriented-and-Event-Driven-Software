@@ -1,0 +1,418 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dcrgraph title="Decide claim and pay out - compliance rules" dataTypesStatus="hide" filterLevel="-1" insightFilter="false" zoomLevel="-1" formGroupStyle="Normal" formLayoutStyle="Horizontal" graphBG="#f1f6fe" graphType="0" exercise="false" version="1.1">
+  <specification>
+    <resources>
+      <events>
+        <event id="Activity0">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="50" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Passenger</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>1</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity1">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="270" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>2</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity2">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="490" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>3</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity3">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="710" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>4</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity4">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="930" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>5</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity5">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="50" yLoc="290" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Finance</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>6</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity6">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="270" yLoc="290" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>7</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity7">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="490" yLoc="290" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>8</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity8">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="710" yLoc="290" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>9</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity9">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="930" yLoc="290" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>10</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+      </events>
+      <subProcesses />
+      <distribution>
+        <externalEvents />
+      </distribution>
+      <labels>
+        <label id="Claim submitted" />
+        <label id="Check claim validity" />
+        <label id="Match claim to disruption" />
+        <label id="Decide travel guarantee" />
+        <label id="Calculate refund" />
+        <label id="Pay out refund" />
+        <label id="Reject claim (invalid)" />
+        <label id="Reject claim (not covered)" />
+        <label id="Send decision to passenger" />
+        <label id="Claim decided" />
+      </labels>
+      <labelMappings>
+        <labelMapping eventId="Activity0" labelId="Claim submitted" />
+        <labelMapping eventId="Activity1" labelId="Check claim validity" />
+        <labelMapping eventId="Activity2" labelId="Match claim to disruption" />
+        <labelMapping eventId="Activity3" labelId="Decide travel guarantee" />
+        <labelMapping eventId="Activity4" labelId="Calculate refund" />
+        <labelMapping eventId="Activity5" labelId="Pay out refund" />
+        <labelMapping eventId="Activity6" labelId="Reject claim (invalid)" />
+        <labelMapping eventId="Activity7" labelId="Reject claim (not covered)" />
+        <labelMapping eventId="Activity8" labelId="Send decision to passenger" />
+        <labelMapping eventId="Activity9" labelId="Claim decided" />
+      </labelMappings>
+      <expressions />
+      <variables />
+      <variableAccesses>
+        <writeAccesses />
+      </variableAccesses>
+      <custom>
+        <keywords />
+        <roles>
+          <role description="">Claims system</role>
+          <role description="">Finance</role>
+          <role description="">Passenger</role>
+        </roles>
+        <groups />
+        <phases />
+        <eventTypes />
+        <eventParameters />
+        <graphDetails>Decide claim and pay out - compliance rules (process 1, Movia travel guarantee, TO-BE).</graphDetails>
+        <graphDocumentation />
+        <graphLanguage>en-US</graphLanguage>
+        <domain>process</domain>
+      </custom>
+    </resources>
+    <constraints>
+      <conditions>
+        <condition sourceId="Activity0" targetId="Activity1" filterLevel="1" description="C1 a claim is checked after it is submitted" time="" groups="" />
+        <condition sourceId="Activity1" targetId="Activity2" filterLevel="1" description="C1 validity is checked before the delay" time="" groups="" />
+        <condition sourceId="Activity1" targetId="Activity6" filterLevel="1" description="C1" time="" groups="" />
+        <condition sourceId="Activity2" targetId="Activity3" filterLevel="1" description="C1 coverage is decided on the matched disruption" time="" groups="" />
+        <condition sourceId="Activity3" targetId="Activity4" filterLevel="1" description="C1 a refund only for a decided claim" time="" groups="" />
+        <condition sourceId="Activity3" targetId="Activity7" filterLevel="1" description="C1" time="" groups="" />
+        <condition sourceId="Activity4" targetId="Activity5" filterLevel="1" description="C1 the capped amount is calculated before it is paid" time="" groups="" />
+        <condition sourceId="Activity1" targetId="Activity8" filterLevel="1" description="C5 no decision before the claim is checked" time="" groups="" />
+        <condition sourceId="Activity8" targetId="Activity9" filterLevel="1" description="C5 the case ends after the decision is sent" time="" groups="" />
+      </conditions>
+      <responses>
+        <response sourceId="Activity2" targetId="Activity3" filterLevel="1" description="C4 a matched claim must be decided" time="" groups="" />
+        <response sourceId="Activity4" targetId="Activity5" filterLevel="1" description="C4 a covered claim must be paid" time="" groups="" />
+        <response sourceId="Activity0" targetId="Activity8" filterLevel="1" description="C5 every claim gets a decision" time="" groups="" />
+      </responses>
+      <coresponces />
+      <excludes>
+        <exclude sourceId="Activity6" targetId="Activity2" filterLevel="1" description="C2 an invalid claim stops here" time="" groups="" />
+        <exclude sourceId="Activity6" targetId="Activity3" filterLevel="1" description="C2 an invalid claim stops here" time="" groups="" />
+        <exclude sourceId="Activity6" targetId="Activity4" filterLevel="1" description="C2 an invalid claim stops here" time="" groups="" />
+        <exclude sourceId="Activity6" targetId="Activity5" filterLevel="1" description="C2 an invalid claim stops here" time="" groups="" />
+        <exclude sourceId="Activity6" targetId="Activity7" filterLevel="1" description="C2 an invalid claim stops here" time="" groups="" />
+        <exclude sourceId="Activity2" targetId="Activity6" filterLevel="1" description="C2 a claim that passed validity is not rejected as invalid" time="" groups="" />
+        <exclude sourceId="Activity5" targetId="Activity5" filterLevel="1" description="C3 at most one payout per claim" time="" groups="" />
+        <exclude sourceId="Activity5" targetId="Activity7" filterLevel="1" description="C3 a paid claim is not rejected" time="" groups="" />
+        <exclude sourceId="Activity7" targetId="Activity4" filterLevel="1" description="C3 a rejected claim gets no refund" time="" groups="" />
+        <exclude sourceId="Activity7" targetId="Activity5" filterLevel="1" description="C3" time="" groups="" />
+        <exclude sourceId="Activity6" targetId="Activity6" filterLevel="1" description="C3 rejected once" time="" groups="" />
+        <exclude sourceId="Activity7" targetId="Activity7" filterLevel="1" description="C3" time="" groups="" />
+        <exclude sourceId="Activity8" targetId="Activity8" filterLevel="1" description="C5 one decision per claim" time="" groups="" />
+      </excludes>
+      <includes />
+      <milestones>
+        <milestone sourceId="Activity3" targetId="Activity8" filterLevel="1" description="C4 no decision is sent while coverage is open" time="" groups="" />
+        <milestone sourceId="Activity5" targetId="Activity8" filterLevel="1" description="C4 no decision is sent while the payout is open" time="" groups="" />
+      </milestones>
+      <updates />
+      <spawns />
+    </constraints>
+  </specification>
+  <runtime>
+    <marking>
+      <globalStore />
+      <executed />
+      <included>
+        <event id="Activity0" />
+        <event id="Activity1" />
+        <event id="Activity2" />
+        <event id="Activity3" />
+        <event id="Activity4" />
+        <event id="Activity5" />
+        <event id="Activity6" />
+        <event id="Activity7" />
+        <event id="Activity8" />
+        <event id="Activity9" />
+      </included>
+      <pendingResponses />
+    </marking>
+  </runtime>
+</dcrgraph>

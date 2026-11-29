@@ -179,3 +179,13 @@ The replay then ran with 0 incidents. The registry from before the replay is kep
 On 24 November 2026 Claude (Claude Code), on Liam's instructions, searched the recorded SIRI-ET messages for cause codes, to check whether force majeure could be decided from operator causes. First on the server, then on a local copy, because the server's CPU is too slow and is needed by the live services. The search was turned into `python -m recorder feed-stats` (`recorder/recorder/feedstats.py`, with a test) so the numbers in the report can be reproduced. Result and command: `recorder/README.md`, section "Feed statistics". In short, neither feed carries a cause for any delay or cancellation.
 
 The same session corrected the documentation that still said cases start at 30+ minutes (commit b15db8f).
+
+## 14. DCR compliance rules and the exported logs
+
+On 29 November 2026 Claude (Claude Code), on Liam's instructions, wrote the DCR compliance rules of the TO-BE and exported the event logs from the server, because the only DCR graph was the archived Line L one and no current log existed.
+
+- **Logs.** `uv run rejsegaranti export` against pinklady's Camunda (read-only, about 24 minutes) wrote `out/delay-cases-camunda.xes` (2,140 traces), `out/claims-camunda.xes` (5,188) and `out/appeals-camunda.xes` (0; the appeal tested by hand was on a local engine).
+- **Roles.** processdoctor only replays a log event on a graph event with the same role, and the start and end events had none. `activities.ROLES` now gives them one (Passenger, Delay monitor, Claims system). The logs above were exported before the change, so the missing roles were added to the downloaded files instead of exporting again.
+- **Rules.** `tools/build_to_be_dcr.py` writes one graph per executable process, `models/to-be/<process>.rules.dcr.xml`, with conditions, responses, excludes and milestones (rules D1-D6, C1-C5 and P1-P4, each relation carries its rule as its description). Its `--check out` option replays the logs with standard DCR semantics as a local pre-check before processdoctor.
+- **Pre-check result.** Every delay trace conforms. 75 of the 5,188 claim traces violate C5 ("every claim gets a decision"): each ends after "Check claim validity". Camunda records all 75 as `EXTERNALLY_TERMINATED` between 13:29 and 13:33 UTC on 19 November, the replay at installation (section 12), which cancelled the claims that had waited for a TO-BE assessment. Their claims were decided again in the replay, but those instances ended without a decision, which is what the rule detects.
+- **Still to do:** the same check in processdoctor's Conformance view (Open DCR Solution XML with each graph, then the matching log), and the deviation analysis for the report.

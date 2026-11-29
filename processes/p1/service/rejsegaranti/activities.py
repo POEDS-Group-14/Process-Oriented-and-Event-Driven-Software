@@ -63,4 +63,9 @@ ROLES = {
                                     REJECT_NOT_COVERED, SEND_DECISION, RETRIEVE_CLAIM, SEND_APPEAL_DECISION)},
     PAY_OUT: "Finance",
     REVIEW_APPEAL: "Case worker",
+    # the start and end events are logged too, and processdoctor only replays an event that has a role
+    DELAY_REPORTED: "Delay monitor",
+    CLAIM_SUBMITTED: "Passenger",
+    APPEAL_RECEIVED: "Passenger",
+    **{a: "Claims system" for a in (DISRUPTION_ASSESSED, CLAIM_DECIDED, APPEAL_DECIDED)},
 }

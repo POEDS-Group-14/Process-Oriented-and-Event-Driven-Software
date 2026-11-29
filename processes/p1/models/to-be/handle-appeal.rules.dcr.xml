@@ -1,0 +1,304 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dcrgraph title="Handle appeal - compliance rules" dataTypesStatus="hide" filterLevel="-1" insightFilter="false" zoomLevel="-1" formGroupStyle="Normal" formLayoutStyle="Horizontal" graphBG="#f1f6fe" graphType="0" exercise="false" version="1.1">
+  <specification>
+    <resources>
+      <events>
+        <event id="Activity0">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="50" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Passenger</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>1</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity1">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="270" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>2</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity2">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="490" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Case worker</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>3</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity3">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="710" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>4</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity4">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="930" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Finance</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>5</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity5">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="50" yLoc="290" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>6</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity6">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="270" yLoc="290" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>7</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+      </events>
+      <subProcesses />
+      <distribution>
+        <externalEvents />
+      </distribution>
+      <labels>
+        <label id="Appeal received" />
+        <label id="Retrieve claim and evidence" />
+        <label id="Review appeal" />
+        <label id="Calculate refund" />
+        <label id="Pay out refund" />
+        <label id="Send appeal decision" />
+        <label id="Appeal decided" />
+      </labels>
+      <labelMappings>
+        <labelMapping eventId="Activity0" labelId="Appeal received" />
+        <labelMapping eventId="Activity1" labelId="Retrieve claim and evidence" />
+        <labelMapping eventId="Activity2" labelId="Review appeal" />
+        <labelMapping eventId="Activity3" labelId="Calculate refund" />
+        <labelMapping eventId="Activity4" labelId="Pay out refund" />
+        <labelMapping eventId="Activity5" labelId="Send appeal decision" />
+        <labelMapping eventId="Activity6" labelId="Appeal decided" />
+      </labelMappings>
+      <expressions />
+      <variables />
+      <variableAccesses>
+        <writeAccesses />
+      </variableAccesses>
+      <custom>
+        <keywords />
+        <roles>
+          <role description="">Case worker</role>
+          <role description="">Claims system</role>
+          <role description="">Finance</role>
+          <role description="">Passenger</role>
+        </roles>
+        <groups />
+        <phases />
+        <eventTypes />
+        <eventParameters />
+        <graphDetails>Handle appeal - compliance rules (process 1, Movia travel guarantee, TO-BE).</graphDetails>
+        <graphDocumentation />
+        <graphLanguage>en-US</graphLanguage>
+        <domain>process</domain>
+      </custom>
+    </resources>
+    <constraints>
+      <conditions>
+        <condition sourceId="Activity0" targetId="Activity1" filterLevel="1" description="P1 the claim is retrieved for a received appeal" time="" groups="" />
+        <condition sourceId="Activity1" targetId="Activity2" filterLevel="1" description="P1 the case worker sees the claim and its evidence" time="" groups="" />
+        <condition sourceId="Activity2" targetId="Activity3" filterLevel="1" description="P2 no refund without a person reviewing the appeal" time="" groups="" />
+        <condition sourceId="Activity3" targetId="Activity4" filterLevel="1" description="P2 the capped amount is calculated before it is paid" time="" groups="" />
+        <condition sourceId="Activity2" targetId="Activity5" filterLevel="1" description="P4 the decision follows the review" time="" groups="" />
+        <condition sourceId="Activity5" targetId="Activity6" filterLevel="1" description="P4 the case ends after the decision is sent" time="" groups="" />
+      </conditions>
+      <responses>
+        <response sourceId="Activity3" targetId="Activity4" filterLevel="1" description="P3 an upheld appeal must be paid" time="" groups="" />
+        <response sourceId="Activity0" targetId="Activity5" filterLevel="1" description="P4 every appeal gets a decision" time="" groups="" />
+      </responses>
+      <coresponces />
+      <excludes>
+        <exclude sourceId="Activity4" targetId="Activity4" filterLevel="1" description="P3 at most one payout per appeal" time="" groups="" />
+        <exclude sourceId="Activity5" targetId="Activity5" filterLevel="1" description="P4 one decision per appeal" time="" groups="" />
+      </excludes>
+      <includes />
+      <milestones>
+        <milestone sourceId="Activity4" targetId="Activity5" filterLevel="1" description="P3 no decision is sent while the payout is open" time="" groups="" />
+      </milestones>
+      <updates />
+      <spawns />
+    </constraints>
+  </specification>
+  <runtime>
+    <marking>
+      <globalStore />
+      <executed />
+      <included>
+        <event id="Activity0" />
+        <event id="Activity1" />
+        <event id="Activity2" />
+        <event id="Activity3" />
+        <event id="Activity4" />
+        <event id="Activity5" />
+        <event id="Activity6" />
+      </included>
+      <pendingResponses />
+    </marking>
+  </runtime>
+</dcrgraph>

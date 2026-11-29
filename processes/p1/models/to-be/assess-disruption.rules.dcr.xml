@@ -1,0 +1,265 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dcrgraph title="Assess disruption - compliance rules" dataTypesStatus="hide" filterLevel="-1" insightFilter="false" zoomLevel="-1" formGroupStyle="Normal" formLayoutStyle="Horizontal" graphBG="#f1f6fe" graphType="0" exercise="false" version="1.1">
+  <specification>
+    <resources>
+      <events>
+        <event id="Activity0">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="50" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Delay monitor</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>1</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity1">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="270" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>2</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity2">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="490" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>3</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity3">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="710" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>4</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity4">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="930" yLoc="50" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>5</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+        <event id="Activity5">
+          <precondition message="" />
+          <custom>
+            <visualization>
+              <location xLoc="50" yLoc="290" />
+              <size width="130" height="150" />
+            </visualization>
+            <roles>
+              <role>Claims system</role>
+            </roles>
+            <groups>
+              <group />
+            </groups>
+            <phases>
+              <phase />
+            </phases>
+            <eventType />
+            <eventTypeData />
+            <eventDescription />
+            <purpose />
+            <guide />
+            <eventScope>private</eventScope>
+            <insight use="false" />
+            <level>1</level>
+            <sequence>6</sequence>
+            <costs>0</costs>
+            <eventData />
+            <interfaces />
+          </custom>
+        </event>
+      </events>
+      <subProcesses />
+      <distribution>
+        <externalEvents />
+      </distribution>
+      <labels>
+        <label id="Delay reported" />
+        <label id="Collect disruption data" />
+        <label id="Decide exclusion" />
+        <label id="Notify affected passengers" />
+        <label id="Publish disruption assessment" />
+        <label id="Disruption assessed" />
+      </labels>
+      <labelMappings>
+        <labelMapping eventId="Activity0" labelId="Delay reported" />
+        <labelMapping eventId="Activity1" labelId="Collect disruption data" />
+        <labelMapping eventId="Activity2" labelId="Decide exclusion" />
+        <labelMapping eventId="Activity3" labelId="Notify affected passengers" />
+        <labelMapping eventId="Activity4" labelId="Publish disruption assessment" />
+        <labelMapping eventId="Activity5" labelId="Disruption assessed" />
+      </labelMappings>
+      <expressions />
+      <variables />
+      <variableAccesses>
+        <writeAccesses />
+      </variableAccesses>
+      <custom>
+        <keywords />
+        <roles>
+          <role description="">Claims system</role>
+          <role description="">Delay monitor</role>
+        </roles>
+        <groups />
+        <phases />
+        <eventTypes />
+        <eventParameters />
+        <graphDetails>Assess disruption - compliance rules (process 1, Movia travel guarantee, TO-BE).</graphDetails>
+        <graphDocumentation />
+        <graphLanguage>en-US</graphLanguage>
+        <domain>process</domain>
+      </custom>
+    </resources>
+    <constraints>
+      <conditions>
+        <condition sourceId="Activity0" targetId="Activity1" filterLevel="1" description="D1 data is collected for a reported delay" time="" groups="" />
+        <condition sourceId="Activity1" targetId="Activity2" filterLevel="1" description="D2 the exclusion is decided on the collected data" time="" groups="" />
+        <condition sourceId="Activity2" targetId="Activity3" filterLevel="1" description="D3 passengers are told only after the exclusion is decided" time="" groups="" />
+        <condition sourceId="Activity2" targetId="Activity4" filterLevel="1" description="D4 the assessment carries the exclusion" time="" groups="" />
+        <condition sourceId="Activity4" targetId="Activity5" filterLevel="1" description="D6 the case ends after the assessment" time="" groups="" />
+      </conditions>
+      <responses>
+        <response sourceId="Activity0" targetId="Activity4" filterLevel="1" description="D4 every delay gets a published assessment" time="" groups="" />
+      </responses>
+      <coresponces />
+      <excludes>
+        <exclude sourceId="Activity3" targetId="Activity3" filterLevel="1" description="D5 passengers are notified at most once" time="" groups="" />
+        <exclude sourceId="Activity4" targetId="Activity4" filterLevel="1" description="D5 one assessment per delay" time="" groups="" />
+      </excludes>
+      <includes />
+      <milestones />
+      <updates />
+      <spawns />
+    </constraints>
+  </specification>
+  <runtime>
+    <marking>
+      <globalStore />
+      <executed />
+      <included>
+        <event id="Activity0" />
+        <event id="Activity1" />
+        <event id="Activity2" />
+        <event id="Activity3" />
+        <event id="Activity4" />
+        <event id="Activity5" />
+      </included>
+      <pendingResponses />
+    </marking>
+  </runtime>
+</dcrgraph>

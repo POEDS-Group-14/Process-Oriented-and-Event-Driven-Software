@@ -8,8 +8,8 @@ Issues: #1, with sub-issues #7 AS-IS, #8 TO-BE, #9 Camunda, #10 DCR and #11 even
 | #7 | AS-IS: claim-handling BPMN and the DRD with its four DMN tables (the first, Line L version is in `models/archive/`) | `models/travel-guarantee/`, `docs/as-is.md` |
 | #8 | TO-BE: three BPMN processes (assess disruption, decide claim, handle appeal), their processdoctor variants and the TO-BE DRD (the first, Line L version is in `models/archive/`) | `models/to-be/`, `docs/to-be-redesign.md` |
 | #9 | Runs in Camunda: started by CEP situations, outcomes sent back to the CEP, simulated claims | `service/`, `docker-compose.yml`, `docs/cep-interface.md` |
-| #10 | DCR compliance rules of the Line L version (archived; the service no longer checks them) | `models/archive/rejsegaranti-rules.dcr.xml` / `.pdf`, `docs/dcr-rules.md` |
-| #11 | Event log export and conformance pre-check | `service/rejsegaranti/export.py`, `docs/conformance.md` |
+| #10 | DCR compliance rules, one graph per TO-BE process (the Line L graph is in `models/archive/`) | `models/to-be/*.rules.dcr.xml`, `tools/build_to_be_dcr.py`, `docs/process-log.md` section 14 |
+| #11 | Event log export and conformance pre-check | `service/rejsegaranti/export.py`, `tools/build_to_be_dcr.py --check` |
 
 ## Requirements
 
@@ -76,6 +76,7 @@ The tests cover:
 
 - `uv run --project service python tools/build_to_be_bpmn.py` regenerates the BPMN files in `models/to-be/` (the executable processes, their processdoctor variants, the collaboration overview and the passenger journey). The activity names come from `service/rejsegaranti/activities.py`. If you edit a model in Camunda Modeler, stop regenerating it, or port the change to the generator.
 - `python3 tools/build_to_be_dmn.py` regenerates `models/to-be/travel-guarantee-to-be.dmn`, the TO-BE decision tables.
+- `uv run --project service python tools/build_to_be_dcr.py` regenerates the DCR compliance rules, `models/to-be/*.rules.dcr.xml`. Add `--check out` to replay the exported logs against them before uploading both to processdoctor's Conformance view.
 - After a change, run `uv run rejsegaranti deploy` and `uv run rejsegaranti replay` to decide the stored claims again.
 - The PDFs and SVGs of the BPMN models were rendered with bpmn-js. To redo them, open the `.bpmn` in Camunda Modeler and use Export as PNG/SVG.
 
@@ -83,5 +84,5 @@ The tests cover:
 
 - **Real delay data for Line L:** none is published. We looked on Dataudveksleren (7 November 2026) and found no Letbane dataset, so the server uses real delays of Copenhagen's buses and S-trains instead (see `deploy/README.md`, "Why Copenhagen's buses and S-trains"). Locally, delays are simulated unless you pass `--delays file.csv`.
 - **Line L station coordinates** in `service/rejsegaranti/stations.py` are approximate (about ±100 m); the Copenhagen lines' come from GTFS (`data/stations.csv`). They only decide which delay a claim's trip matches.
-- **processdoctor.dtu.dk** check: still to do by hand (upload the `*.processdoctor.bpmn` files and the exported XES).
+- **processdoctor.dtu.dk** check: still to do by hand (the `*.processdoctor.bpmn` files, and each `*.rules.dcr.xml` with its exported XES in the Conformance view).
 - **Fresh start:** the bridge keeps its state in `out/registry.json`. To decide everything again, use `replay`. To start from nothing, delete the file and run `docker compose down` for Camunda before re-sending the same simulated scenario. Otherwise delays are deduplicated and repeated claims get HTTP 409.
