@@ -78,7 +78,7 @@ The tests cover:
 - `python3 tools/build_to_be_dmn.py` regenerates `models/to-be/travel-guarantee-to-be.dmn`, the TO-BE decision tables.
 - `uv run --project service python tools/build_to_be_dcr.py` regenerates the DCR compliance rules, `models/to-be/*.rules.dcr.xml`. Add `--check out` to replay the exported logs against them before uploading both to processdoctor's Conformance view.
 - After a change, run `uv run rejsegaranti deploy` and `uv run rejsegaranti replay` to decide the stored claims again.
-- The PDFs and SVGs of the BPMN models were rendered with bpmn-js. To redo them, open the `.bpmn` in Camunda Modeler and use Export as PNG/SVG.
+- The pictures and PDFs of the BPMN and DMN models are rendered with the bpmn-io viewers: `cd tools/render && npm install && node render.mjs ../../models/to-be/*.bpmn ../../models/to-be/*.dmn` (add `--pdf-only` to leave the PNGs and SVGs alone). A DMN file gets `<name>.dmn.pdf`, the DRD and one page per table. The landscape PDF is a draw.io export: `/Applications/draw.io.app/Contents/MacOS/draw.io -x -f pdf --crop -o models/to-be/process-landscape.pdf models/to-be/process-landscape.drawio`.
 
 ## Known gaps
 

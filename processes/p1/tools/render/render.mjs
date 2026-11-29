@@ -3,9 +3,12 @@
 //
 //   cd tools/render && npm install && node render.mjs ../../models/to-be/*.bpmn ../../models/to-be/*.dmn
 //
-// Writes next to each model: <name>.svg and <name>.png (BPMN diagram or DRD), and for a DMN file one
-// <name>.<decision id>.png per decision table. Needs Google Chrome (CHROME to point elsewhere).
+// Writes next to each model: <name>.svg and <name>.png (BPMN diagram or DRD), for a DMN file one
+// <name>.<decision id>.png per decision table, and a PDF for the hand-in (<name>.pdf of the diagram; <name>.dmn.pdf of a DMN
+// file, the DRD followed by one page per table). --pdf-only writes just the PDFs and leaves the pictures.
+// Needs Google Chrome (CHROME to point elsewhere).
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import puppeteer from "puppeteer-core";
@@ -31,6 +34,29 @@ async function svgToPng(page, svg, out) {
   await el.screenshot({ path: out, omitBackground: false });
 }
 
+// A4 landscape, one item per page, each scaled to fit: an SVG stays vector, a PNG path is embedded
+async function writePdf(browser, items, out) {
+  const page = await browser.newPage();
+  const body = items.map((it) => `<div class="p">${it.startsWith("<") ? it
+    : `<img src="data:image/png;base64,${fs.readFileSync(it).toString("base64")}">`}</div>`).join("");
+  await page.setContent(`<!doctype html><html><head><style>
+    @page { size: A4 landscape; margin: 10mm; } body { margin: 0; }
+    .p { width: 277mm; height: 190mm; display: flex; align-items: center; justify-content: center; break-after: page; }
+    .p:last-child { break-after: auto; }
+    .p svg, .p img { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+    </style></head><body>${body}</body></html>`);
+  // saveSVG gives width/height in px; with a viewBox the CSS above can scale it down
+  await page.evaluate(() => document.querySelectorAll(".p svg").forEach((s) => {
+    if (!s.getAttribute("viewBox")) s.setAttribute("viewBox", `0 0 ${s.getAttribute("width")} ${s.getAttribute("height")}`);
+    s.removeAttribute("width"); s.removeAttribute("height"); s.style.width = "100%"; s.style.height = "100%";
+  }));
+  await page.pdf({ path: out, preferCSSPageSize: true, printBackground: true });
+  await page.close();
+  return out;
+}
+
+const PDF_ONLY = process.argv.includes("--pdf-only");
+
 async function renderBpmn(browser, file) {
   const page = await browser.newPage();
   await page.setViewport({ width: 4000, height: 3000, deviceScaleFactor: 2 });
@@ -41,10 +67,14 @@ async function renderBpmn(browser, file) {
     return (await viewer.saveSVG()).svg;
   }, fs.readFileSync(file, "utf8"));
   const base = file.replace(/\.bpmn$/, "");
-  fs.writeFileSync(base + ".svg", svg);
-  await svgToPng(page, svg, base + ".png");
   await page.close();
-  return [base + ".svg", base + ".png"];
+  const pdf = await writePdf(browser, [svg], base + ".pdf");
+  if (PDF_ONLY) return [pdf];
+  fs.writeFileSync(base + ".svg", svg);
+  const png = await browser.newPage();
+  await svgToPng(png, svg, base + ".png");
+  await png.close();
+  return [base + ".svg", base + ".png", pdf];
 }
 
 async function renderDmn(browser, file) {
@@ -62,8 +92,9 @@ async function renderDmn(browser, file) {
     return { svg, decisions };
   }, xml);
   const base = file.replace(/\.dmn$/, "");
-  const written = [base + ".svg", base + ".png"];
-  fs.writeFileSync(base + ".svg", svg);
+  const written = PDF_ONLY ? [] : [base + ".svg", base + ".png"];
+  const tables = [];
+  if (!PDF_ONLY) fs.writeFileSync(base + ".svg", svg);
   for (const id of decisions) {
     await page.evaluate(async (id) => {
       await viewer.open(viewer.getViews().find((v) => v.element.id === id));
@@ -75,16 +106,19 @@ async function renderDmn(browser, file) {
       const x = Math.min(...boxes.map((b) => b.left)), y = Math.min(...boxes.map((b) => b.top));
       return { x, y, width: Math.max(...boxes.map((b) => b.right)) - x + 1, height: Math.max(...boxes.map((b) => b.bottom)) - y + 1 };
     });
-    const out = `${base}.${id}.png`;
+    const out = PDF_ONLY ? path.join(os.tmpdir(), `${path.basename(base)}.${id}.png`) : `${base}.${id}.png`;
     await page.screenshot({ path: out, clip });
-    written.push(out);
+    tables.push(out);
+    if (!PDF_ONLY) written.push(out);
   }
-  await svgToPng(page, svg, base + ".png");
+  if (!PDF_ONLY) await svgToPng(page, svg, base + ".png");
   await page.close();
+  written.push(await writePdf(browser, [svg, ...tables], base + ".dmn.pdf"));  // a .bpmn can share the base name
+  if (PDF_ONLY) tables.forEach((t) => fs.unlinkSync(t));
   return written;
 }
 
-const files = process.argv.slice(2);
+const files = process.argv.slice(2).filter((a) => a !== "--pdf-only");
 if (!files.length) {
   console.error("usage: node render.mjs <model.bpmn|model.dmn> ...");
   process.exit(2);
