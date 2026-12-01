@@ -1,0 +1,298 @@
+@App:name("CommuterGuaranteeApp")
+@App:description("Bi-directional CEP <-> PAIS with raw S-Train delay classification (> 3 min / cancelled) for Process 6")
+
+/* -----------------------------
+   INPUT STREAMS (Telemetry, Triggers, PAIS Outcomes)
+   ----------------------------- */
+
+@source(
+    type='http',
+    receiver.url="http://0.0.0.0:7073/train-telemetry",
+    @map(type='json')
+)
+define stream TrainArrivalStream(
+    train_id string,
+    route_id string,
+    period string,
+    report_date string,
+    scheduled_arrival string,
+    actual_arrival string,
+    delay_minutes double,
+    cancelled bool
+);
+
+@source(
+    type='http',
+    receiver.url="http://0.0.0.0:7073/daily-report",
+    @map(type='json')
+)
+define stream DailyRouteReportStream(
+    route_id string,
+    period string,
+    report_date string,
+    onTimeArrivals int,
+    scheduledArrivals int
+);
+
+@source(
+    type='http',
+    receiver.url="http://0.0.0.0:7073/trigger-evaluation",
+    @map(type='json')
+)
+define stream EvaluationTriggerStream(
+    route_id string,
+    period string,
+    targetPunctuality double
+);
+
+@source(
+    type='http',
+    receiver.url="http://0.0.0.0:7073/pais-outcome",
+    @map(type='json')
+)
+define stream PaisOutcomeStream(
+    case_id string,
+    subject_id string,
+    route_id string,
+    period string,
+    commuter_id string,
+    event string,
+    timestamp string,
+    role string,
+    payload string,
+    error string
+);
+
+/* -----------------------------
+   STATE TABLE (Monthly Route Telemetry Aggregation)
+   ----------------------------- */
+
+@PrimaryKey('route_id', 'period')
+define table RouteMonthlyStatsTable (
+    route_id string,
+    period string,
+    totalOnTime long,
+    totalScheduled long,
+    delayedTrains long,
+    cancelledTrains long,
+    consecutiveLate long,
+    reportCount long
+);
+
+/* -----------------------------
+   INTERNAL STREAMS & OUTPUT SINKS
+   ----------------------------- */
+
+define stream ClassifiedTrainStream(
+    train_id string,
+    route_id string,
+    period string,
+    report_date string,
+    delay_minutes double,
+    cancelled bool,
+    isOnTime long,
+    isDelayed long,
+    isCancelled long
+);
+
+define stream RouteStatsDeltaStream(
+    train_id string,
+    route_id string,
+    period string,
+    report_date string,
+    totalOnTime long,
+    totalScheduled long,
+    delayedTrains long,
+    cancelledTrains long,
+    consecutiveLate long,
+    reportCount long
+);
+
+@sink(
+    type='http',
+    publisher.url='http://communication:5001/start_monthly_evaluation',
+    method='POST',
+    headers="'Connection: close'",
+    @map(type='json')
+)
+define stream StartEvaluationOut(
+    route_id string,
+    period string,
+    onTimeArrivals long,
+    scheduledArrivals long,
+    delayedTrains long,
+    cancelledTrains long,
+    reportCount long,
+    targetPunctuality double
+);
+
+@sink(
+    type='http',
+    publisher.url='http://logging-service:5010/log',
+    method='POST',
+    @map(type='json')
+)
+define stream Logging(
+    event string,
+    case_id string,
+    subject_id string,
+    timestamp string,
+    role string,
+    payload string,
+    error string
+);
+
+/* -----------------------------
+   CEP: RAW S-TRAIN DELAY CLASSIFICATION (> 3.0 min OR CANCELLED)
+   ----------------------------- */
+
+from TrainArrivalStream
+select train_id,
+       route_id,
+       period,
+       report_date,
+       delay_minutes,
+       cancelled,
+       ifThenElse(cancelled == true or delay_minutes > 3.0, 0L, 1L) as isOnTime,
+       ifThenElse(cancelled == false and delay_minutes > 3.0, 1L, 0L) as isDelayed,
+       ifThenElse(cancelled == true, 1L, 0L) as isCancelled
+insert into ClassifiedTrainStream;
+
+from ClassifiedTrainStream as c
+left outer join RouteMonthlyStatsTable as t
+    on c.route_id == t.route_id and c.period == t.period
+select c.train_id as train_id,
+       c.route_id as route_id,
+       c.period as period,
+       c.report_date as report_date,
+       ifThenElse(t.totalOnTime is null, c.isOnTime, t.totalOnTime + c.isOnTime) as totalOnTime,
+       ifThenElse(t.totalScheduled is null, 1L, t.totalScheduled + 1L) as totalScheduled,
+       ifThenElse(t.delayedTrains is null, c.isDelayed, t.delayedTrains + c.isDelayed) as delayedTrains,
+       ifThenElse(t.cancelledTrains is null, c.isCancelled, t.cancelledTrains + c.isCancelled) as cancelledTrains,
+       ifThenElse(c.isOnTime == 1L, 0L, ifThenElse(t.consecutiveLate is null, 1L, t.consecutiveLate + 1L)) as consecutiveLate,
+       ifThenElse(t.reportCount is null, 1L, t.reportCount + 1L) as reportCount
+insert into RouteStatsDeltaStream;
+
+from RouteStatsDeltaStream
+select route_id,
+       period,
+       totalOnTime,
+       totalScheduled,
+       delayedTrains,
+       cancelledTrains,
+       consecutiveLate,
+       reportCount
+update or insert into RouteMonthlyStatsTable
+    set RouteMonthlyStatsTable.totalOnTime = totalOnTime,
+        RouteMonthlyStatsTable.totalScheduled = totalScheduled,
+        RouteMonthlyStatsTable.delayedTrains = delayedTrains,
+        RouteMonthlyStatsTable.cancelledTrains = cancelledTrains,
+        RouteMonthlyStatsTable.consecutiveLate = consecutiveLate,
+        RouteMonthlyStatsTable.reportCount = reportCount
+    on RouteMonthlyStatsTable.route_id == route_id and RouteMonthlyStatsTable.period == period;
+
+from RouteStatsDeltaStream[consecutiveLate == 3L]
+select "CEP_Alert_ConsecutiveDelays" as event,
+       period as case_id,
+       route_id as subject_id,
+       report_date as timestamp,
+       "siddhi-cep" as role,
+       train_id as payload,
+       "" as error
+insert into Logging;
+
+/* Flag cancelled trains immediately */
+from ClassifiedTrainStream[isCancelled == 1L]
+select "CEP_TrainCancelled" as event,
+       period as case_id,
+       route_id as subject_id,
+       report_date as timestamp,
+       "siddhi-cep" as role,
+       train_id as payload,
+       "CANCELLED" as error
+insert into Logging;
+
+/* -----------------------------
+   CEP: OPTIONAL PRE-AGGREGATED DAILY REPORTS
+   ----------------------------- */
+
+from DailyRouteReportStream as d
+left outer join RouteMonthlyStatsTable as t
+    on d.route_id == t.route_id and d.period == t.period
+select d.route_id as route_id,
+       d.period as period,
+       ifThenElse(t.totalOnTime is null, convert(d.onTimeArrivals, 'long'), t.totalOnTime + d.onTimeArrivals) as totalOnTime,
+       ifThenElse(t.totalScheduled is null, convert(d.scheduledArrivals, 'long'), t.totalScheduled + d.scheduledArrivals) as totalScheduled,
+       ifThenElse(t.delayedTrains is null, convert(d.scheduledArrivals - d.onTimeArrivals, 'long'), t.delayedTrains + (d.scheduledArrivals - d.onTimeArrivals)) as delayedTrains,
+       ifThenElse(t.cancelledTrains is null, 0L, t.cancelledTrains) as cancelledTrains,
+       ifThenElse(t.consecutiveLate is null, 0L, t.consecutiveLate) as consecutiveLate,
+       ifThenElse(t.reportCount is null, 1L, t.reportCount + 1L) as reportCount
+update or insert into RouteMonthlyStatsTable
+    set RouteMonthlyStatsTable.totalOnTime = totalOnTime,
+        RouteMonthlyStatsTable.totalScheduled = totalScheduled,
+        RouteMonthlyStatsTable.delayedTrains = delayedTrains,
+        RouteMonthlyStatsTable.cancelledTrains = cancelledTrains,
+        RouteMonthlyStatsTable.consecutiveLate = consecutiveLate,
+        RouteMonthlyStatsTable.reportCount = reportCount
+    on RouteMonthlyStatsTable.route_id == route_id and RouteMonthlyStatsTable.period == period;
+
+from DailyRouteReportStream[scheduledArrivals > 0 and (convert(onTimeArrivals, 'double') / convert(scheduledArrivals, 'double')) * 100.0 < 92.4]
+select "CEP_DailyPunctualityBelowTarget" as event,
+       period as case_id,
+       route_id as subject_id,
+       report_date as timestamp,
+       "siddhi-cep" as role,
+       report_date as payload,
+       "" as error
+insert into Logging;
+
+/* -----------------------------
+   CEP -> PAIS: MONTHLY EVALUATION TRIGGER
+   ----------------------------- */
+
+from EvaluationTriggerStream as e
+left outer join RouteMonthlyStatsTable as t
+    on e.route_id == t.route_id and e.period == t.period
+select e.route_id as route_id,
+       e.period as period,
+       ifThenElse(t.totalOnTime is null, 0L, t.totalOnTime) as onTimeArrivals,
+       ifThenElse(t.totalScheduled is null, 0L, t.totalScheduled) as scheduledArrivals,
+       ifThenElse(t.delayedTrains is null, 0L, t.delayedTrains) as delayedTrains,
+       ifThenElse(t.cancelledTrains is null, 0L, t.cancelledTrains) as cancelledTrains,
+       ifThenElse(t.reportCount is null, 0L, t.reportCount) as reportCount,
+       e.targetPunctuality as targetPunctuality
+insert into StartEvaluationOut;
+
+/* -----------------------------
+   PAIS -> CEP: OUTCOME LOGGING & ALERTING
+   ----------------------------- */
+
+from PaisOutcomeStream
+select event,
+       case_id,
+       subject_id,
+       timestamp,
+       role,
+       payload,
+       ifThenElse(error is null, "", error) as error
+insert into Logging;
+
+from PaisOutcomeStream[event == "PaymentFailed"]
+select "CEP_Alert_PaymentFailure" as event,
+       case_id,
+       subject_id,
+       timestamp,
+       "siddhi-cep" as role,
+       payload,
+       ifThenElse(error is null, "NEMKONTO_ERR", error) as error
+insert into Logging;
+
+from PaisOutcomeStream[event == "MonthlyBatchEvaluated"]
+select "CEP_BatchSummaryProcessed" as event,
+       case_id,
+       subject_id,
+       timestamp,
+       "siddhi-cep" as role,
+       payload,
+       "" as error
+insert into Logging;

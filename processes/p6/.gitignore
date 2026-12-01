@@ -1,0 +1,14 @@
+*.env
+
+# Python
+venv/
+__pycache__/
+
+# OS / Windows metadata
+*:Zone.Identifier
+
+# Generated input streams, runtime stores, and logs/XES
+BPMN/event_streams/p6_data/
+BPMN/data/*.json
+logs/
+XES/
