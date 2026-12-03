@@ -148,7 +148,7 @@
           <dcr:relation id="Relation_01" type="condition" sourceRef="SendReminder" targetRef="Transfer" />
           <dcr:relation id="Relation_04" type="exclude" sourceRef="Transfer" targetRef="Complaint" />
         </dcr:nesting>
-        <dcr:relation id="Relation_0qsnls4" type="milestone" sourceRef="NewDeadline" targetRef="SubmitForm" />
+        <dcr:relation id="Relation_03djvfm" type="milestone" sourceRef="NewDeadline" targetRef="SubmitForm" />
       </dcr:nesting>
       <dcr:relation id="Relation_00" type="condition" sourceRef="IssueFine" targetRef="SendReminder" />
     </dcr:nesting>
@@ -747,7 +747,7 @@
         <dcrDi:waypoint x="932" y="1355" />
         <dcrDi:waypoint x="910" y="1355" />
       </dcrDi:relation>
-      <dcrDi:relation id="Relation_0qsnls4_di" boardElement="Relation_0qsnls4">
+      <dcrDi:relation id="Relation_03djvfm_di" boardElement="Relation_03djvfm">
         <dcrDi:waypoint x="845" y="1220" />
         <dcrDi:waypoint x="845" y="770" />
         <dcrDi:waypoint x="925" y="770" />
