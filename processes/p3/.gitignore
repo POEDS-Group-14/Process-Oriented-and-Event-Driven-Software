@@ -1,0 +1,6 @@
+# run data from the Flask app (changes every run; export it with "python p3_app.py export" instead)
+service/p3_cases.json
+service/p3_events.jsonl
+service/__pycache__/
+# dry-run test output
+service/*_DRYRUN.*
