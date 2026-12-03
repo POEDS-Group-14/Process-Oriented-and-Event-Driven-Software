@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "P3 demo",
+    "description": "P3 demo: events from the outside world, sent to Siddhi. Decisions by people are clicked on the P3 page (http://localhost:5000). Order: 1, 2, then on the page Reject complaint, Send decision with new deadline, Submit appeal form (1000), then 3 and 4, then on the page Party hearing and Send to board, and wait 2 minutes. Change the fineId variable for every new run.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "siddhi",
+      "value": "http://localhost:8280/p3"
+    },
+    {
+      "key": "fineId",
+      "value": "F601"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Fine issued",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event\": {\"fineId\": \"{{fineId}}\", \"eventType\": \"FineIssued\"}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{siddhi}}",
+        "description": "Starts the P3 case. Siddhi: P3 did ... Issue fine (P2)."
+      }
+    },
+    {
+      "name": "2. Complaint",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event\": {\"fineId\": \"{{fineId}}\", \"eventType\": \"ComplaintReceived\", \"onBehalfOfAdult\": false}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{siddhi}}",
+        "description": "The passenger complains. Siddhi: P3 did ... Complain to operator. Then on the page: Reject complaint, Send decision with new deadline, Submit appeal form with 1000."
+      }
+    },
+    {
+      "name": "3. Fee paid: wrong amount (80 kr)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event\": {\"fineId\": \"{{fineId}}\", \"eventType\": \"FeePaid\", \"amountDkk\": 80}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{siddhi}}",
+        "description": "After the appeal form with 1000. Siddhi: ALERT to the secretariat: wrong appeal fee [fine, 80, 160]. Sent before the appeal form: ALERT ... payment without an appeal."
+      }
+    },
+    {
+      "name": "4. Fee paid: right amount (160 kr)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event\": {\"fineId\": \"{{fineId}}\", \"eventType\": \"FeePaid\", \"amountDkk\": 160}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{siddhi}}",
+        "description": "Siddhi: P3 did ... Pay fee 160 kr, P3 did ... Create case, to P2 ... pause collection. Then on the page: Party hearing, Send to board, wait 2 minutes for Notify parties of delay."
+      }
+    }
+  ]
+}

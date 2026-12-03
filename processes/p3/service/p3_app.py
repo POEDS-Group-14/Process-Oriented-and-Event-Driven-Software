@@ -100,16 +100,24 @@ def create_app(backend, ev, cep_url=None, workdir="."):
             print(f"[{fine}] new P3 case: simulation {cases[fine]}")
         return cases.get(fine)
 
+    def refuse(fine, act, reason):
+        """A step the model does not allow: say so in this window and tell the CEP."""
+        print(f"[{fine}] REFUSED {ev[act]['label']}: {reason}")
+        to_cep({"eventType": "Refused", "process": "P3", "fineId": fine, "label": ev[act]["label"],
+                "role": ev[act]["role"], "reason": reason})
+        return 409, {"fineId": fine, "activity": act, "executed": False, "reason": reason}
+
     def run(fine, act, value, when, source):
         """Execute one activity in the case of this fine. Returns (http status, body)."""
+        if act == "IssueFine" and fine in cases:
+            return refuse(fine, act, "this fine already has a case")
         sim = case_for(fine, create=True)
         allowed = {s["id"] for s in backend.state(sim) if s["enabled"]}
         if act not in allowed:
-            return 409, {"fineId": fine, "activity": act, "executed": False,
-                         "reason": f"'{ev[act]['label']}' is not possible in this case right now"}
+            return refuse(fine, act, "not possible in this case right now")
         err = backend.execute(sim, act, value, ev[act]["type"])
         if err:
-            return 409, {"fineId": fine, "activity": act, "executed": False, "reason": err}
+            return refuse(fine, act, str(err))
         record = {"fineId": fine, "activity": act, "label": ev[act]["label"], "role": ev[act]["role"],
                   "value": value, "time": when or dt.datetime.now().astimezone().isoformat(timespec="seconds"),
                   "source": source, "simulation": sim}
@@ -161,9 +169,11 @@ def create_app(backend, ev, cep_url=None, workdir="."):
     @app.post("/ui/run")
     def ui_run():
         f = request.form; act = f["activity"]
+        if not f.get("fineId", "").strip():
+            return redirect("/?msg=" + urllib.request.quote("Type a fine number first"))
         with lock:
-            code, body = run_with_auto(f["fineId"], act, parse_value(act, f), None, "user")
-        msg = "" if code == 200 else body["reason"]
+            code, body = run_with_auto(f["fineId"].strip(), act, parse_value(act, f), None, "user")
+        msg = "" if code == 200 else f"{body['fineId']}: {ev[act]['label']} refused ({body['reason']})"
         return redirect("/?msg=" + urllib.request.quote(msg) if msg else "/")
 
     @app.get("/")

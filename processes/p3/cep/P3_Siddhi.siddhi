@@ -15,7 +15,8 @@
 @source(type='http', receiver.url='http://0.0.0.0:8280/p3', basic.auth.enabled='false',
         @map(type='json', fail.on.missing.attribute='false'))
 define stream Inbound (fineId string, eventType string, process string, onBehalfOfAdult bool,
-                       amount int, newAmount int, amountDkk int, label string, role string, pending string);
+                       amount int, newAmount int, amountDkk int, label string, role string, pending string,
+                       reason string);
 
 define stream ExternalEvent (fineId string, eventType string, onBehalfOfAdult bool, amount int, newAmount int);
 define stream Payment (fineId string, amountDkk int);
@@ -35,6 +36,9 @@ define stream ToP3Plain (fineId string, eventType string);
 @sink(type='log', prefix='P3 did')
 define stream P3Log (fineId string, role string, label string);
 
+@sink(type='log', prefix='P3 refused')
+define stream P3Refused (fineId string, label string, reason string);
+
 @sink(type='log', prefix='ALERT to the secretariat: wrong appeal fee')
 define stream FeeAlert (fineId string, paid int, expected int);
 
@@ -43,6 +47,9 @@ define stream FeeAlert (fineId string, paid int, expected int);
 @sink(type='log', prefix='to P2')
 define stream ToP2 (fineId string, outcome string, newAmount int);
 
+@sink(type='log', prefix='ALERT to the secretariat: payment without an appeal')
+define stream UnmatchedPayment (fineId string, amountDkk int);
+
 define stream CheckedPayment (fineId string, paid int, expected int);
 
 define table AppealTable (fineId string, amount int);
@@ -50,9 +57,14 @@ define table AppealTable (fineId string, amount int);
 -- ================================= QUERIES =================================
 
 -- 0. Sort what comes in: P3's own events, fee payments, everything else from outside
-from Inbound[process == 'P3']
+from Inbound[process == 'P3' and eventType != 'Refused']
 select fineId, eventType, label, role, amount, newAmount, pending
 insert into P3Out;
+
+-- Steps P3 refused (the model does not allow them now, e.g. a second "Fine issued" for the same fine)
+from Inbound[process == 'P3' and eventType == 'Refused']
+select fineId, label, reason
+insert into P3Refused;
 
 from Inbound[process is null and eventType == 'FeePaid']
 select fineId, amountDkk
@@ -91,6 +103,11 @@ insert into ToP3Plain;
 from CheckedPayment[paid != expected]
 select fineId, paid, expected
 insert into FeeAlert;
+
+-- A payment for a fine with no appeal form yet (e.g. paid before Movia has decided)
+from Payment[not (AppealTable.fineId == fineId in AppealTable)]
+select fineId, amountDkk
+insert into UnmatchedPayment;
 
 -- 4. 90-day watchdog (TO-BE change 1, P3-35): sent to the board, and no board decision or other
 --    ending follows -> "Notify parties of delay". Demo: 2 minutes. Real use: for 90 days.
