@@ -85,7 +85,7 @@
         <dcr:relation id="Relation_1rnwqq9" type="response" sourceRef="RequestInfo" targetRef="Event_0zujvdo" />
       </dcr:nesting>
       <dcr:event id="NotifyDelay" role="Secretariat" description="Notify parties of delay" included="false" executed="false" pending="false" enabled="false" />
-        <dcr:nesting id="BoardDecision" description="Board decision">
+      <dcr:nesting id="BoardDecision" description="Board decision">
         <dcr:event id="Uphold" role="Board" description="Uphold complaint (fine cancelled)" included="false" executed="false" pending="false" enabled="false" />
         <dcr:event id="RejectAppeal" role="Board" description="Reject appeal" included="false" executed="false" pending="false" enabled="false" />
         <dcr:relation id="Relation_63" type="include" sourceRef="Uphold" targetRef="Costs" />
@@ -148,6 +148,7 @@
           <dcr:relation id="Relation_01" type="condition" sourceRef="SendReminder" targetRef="Transfer" />
           <dcr:relation id="Relation_04" type="exclude" sourceRef="Transfer" targetRef="Complaint" />
         </dcr:nesting>
+        <dcr:relation id="Relation_0qsnls4" type="milestone" sourceRef="NewDeadline" targetRef="SubmitForm" />
       </dcr:nesting>
       <dcr:relation id="Relation_00" type="condition" sourceRef="IssueFine" targetRef="SendReminder" />
     </dcr:nesting>
@@ -458,6 +459,24 @@
         <dcrDi:waypoint x="1630" y="360" />
         <dcrDi:waypoint x="1630" y="310" />
       </dcrDi:relation>
+      <dcrDi:relation id="Relation_tobe_self_di" boardElement="Relation_tobe_self">
+        <dcrDi:waypoint x="1430" y="465" />
+        <dcrDi:waypoint x="1452" y="465" />
+        <dcrDi:waypoint x="1452" y="495" />
+        <dcrDi:waypoint x="1430" y="495" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_tobe_excl_di" boardElement="Relation_tobe_excl">
+        <dcrDi:waypoint x="2230" y="535" />
+        <dcrDi:waypoint x="2230" y="835" />
+        <dcrDi:waypoint x="1365" y="835" />
+        <dcrDi:waypoint x="1365" y="510" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_tobe_incl_di" boardElement="Relation_tobe_incl">
+        <dcrDi:waypoint x="1740" y="290" />
+        <dcrDi:waypoint x="1475" y="290" />
+        <dcrDi:waypoint x="1475" y="420" />
+        <dcrDi:waypoint x="1430" y="420" />
+      </dcrDi:relation>
       <dcrDi:relation id="Relation_90_di" boardElement="Relation_90">
         <dcrDi:waypoint x="2060" y="465" />
         <dcrDi:waypoint x="2082" y="465" />
@@ -575,6 +594,9 @@
       </dcrDi:dcrShape>
       <dcrDi:dcrShape id="Event_0zujvdo_di" boardElement="Event_0zujvdo">
         <dc:Bounds x="1550" y="160" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="NotifyDelay_di" boardElement="NotifyDelay">
+        <dc:Bounds x="1300" y="360" width="130" height="150" />
       </dcrDi:dcrShape>
       <dcrDi:dcrShape id="BoardDecision_di" boardElement="BoardDecision">
         <dc:Bounds x="2185" y="95" width="180" height="440" />
@@ -719,6 +741,21 @@
       <dcrDi:dcrShape id="Payment_di" boardElement="Payment">
         <dc:Bounds x="280" y="1085" width="805" height="350" />
       </dcrDi:dcrShape>
+      <dcrDi:relation id="Relation_79_di" boardElement="Relation_79">
+        <dcrDi:waypoint x="910" y="1325" />
+        <dcrDi:waypoint x="932" y="1325" />
+        <dcrDi:waypoint x="932" y="1355" />
+        <dcrDi:waypoint x="910" y="1355" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0qsnls4_di" boardElement="Relation_0qsnls4">
+        <dcrDi:waypoint x="845" y="1220" />
+        <dcrDi:waypoint x="845" y="770" />
+        <dcrDi:waypoint x="925" y="770" />
+        <dcrDi:waypoint x="925" y="320" />
+      </dcrDi:relation>
+      <dcrDi:dcrShape id="NewDeadline_di" boardElement="NewDeadline">
+        <dc:Bounds x="780" y="1220" width="130" height="150" />
+      </dcrDi:dcrShape>
       <dcrDi:dcrShape id="Collection_di" boardElement="Collection">
         <dc:Bounds x="320" y="1160" width="370" height="250" />
       </dcrDi:dcrShape>
@@ -744,36 +781,6 @@
       <dcrDi:dcrShape id="SendReminder_di" boardElement="SendReminder">
         <dc:Bounds x="345" y="1220" width="130" height="150" />
       </dcrDi:dcrShape>
-      <dcrDi:relation id="Relation_79_di" boardElement="Relation_79">
-        <dcrDi:waypoint x="910" y="1325" />
-        <dcrDi:waypoint x="932" y="1325" />
-        <dcrDi:waypoint x="932" y="1355" />
-        <dcrDi:waypoint x="910" y="1355" />
-      </dcrDi:relation>
-      <dcrDi:dcrShape id="NewDeadline_di" boardElement="NewDeadline">
-        <dc:Bounds x="780" y="1220" width="130" height="150" />
-      </dcrDi:dcrShape>
-      <dcrDi:dcrShape id="NotifyDelay_di" boardElement="NotifyDelay">
-        <dc:Bounds x="1300" y="360" width="130" height="150" />
-      </dcrDi:dcrShape>
-      <dcrDi:relation id="Relation_tobe_incl_di" boardElement="Relation_tobe_incl">
-        <dcrDi:waypoint x="1740" y="290" />
-        <dcrDi:waypoint x="1475" y="290" />
-        <dcrDi:waypoint x="1475" y="420" />
-        <dcrDi:waypoint x="1430" y="420" />
-      </dcrDi:relation>
-      <dcrDi:relation id="Relation_tobe_excl_di" boardElement="Relation_tobe_excl">
-        <dcrDi:waypoint x="2230" y="535" />
-        <dcrDi:waypoint x="2230" y="835" />
-        <dcrDi:waypoint x="1365" y="835" />
-        <dcrDi:waypoint x="1365" y="510" />
-      </dcrDi:relation>
-      <dcrDi:relation id="Relation_tobe_self_di" boardElement="Relation_tobe_self">
-        <dcrDi:waypoint x="1430" y="465" />
-        <dcrDi:waypoint x="1452" y="465" />
-        <dcrDi:waypoint x="1452" y="495" />
-        <dcrDi:waypoint x="1430" y="495" />
-      </dcrDi:relation>
     </dcrDi:dcrPlane>
   </dcrDi:dcrRootBoard>
 </dcr:definitions>
