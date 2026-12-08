@@ -1,0 +1,151 @@
+commuter_id,crm_bucket_route,primary_route,covered_routes_json,valid_period,pre_registered,card_type,card_duration_days,valid_days_in_period,card_price_dkk,has_nemkonto,zone_count,profile_tag
+DSB-HEA-001,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1265.0,1,6,VALID_PENDLERKORT
+DSB-HEA-002,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,860.0,1,6,VALID_PENDLERKORT
+DSB-HEA-003,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,925.0,1,2,VALID_PENDLERKORT
+DSB-HEA-004,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1140.0,1,5,VALID_PENDLERKORT
+DSB-HEA-005,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1235.0,1,5,VALID_PENDLERKORT
+DSB-HEA-006,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,685.0,1,3,VALID_PENDLERKORT
+DSB-HEA-007,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1265.0,1,6,VALID_PENDLERKORT
+DSB-HEA-008,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1070.0,1,4,VALID_PENDLERKORT
+DSB-HEA-009,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,965.0,1,4,VALID_PENDLERKORT
+DSB-HEA-010,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1260.0,1,4,VALID_PENDLERKORT
+DSB-HEA-011,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1080.0,1,6,VALID_PENDLERKORT
+DSB-HEA-012,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1115.0,1,6,VALID_PENDLERKORT
+DSB-HEA-013,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,885.0,1,5,VALID_PENDLERKORT
+DSB-HEA-014,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1120.0,1,2,VALID_PENDLERKORT
+DSB-HEA-015,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Rejsekort Pendlerkort,30,30,760.0,1,2,VALID_REJSEKORT_PENDLER
+DSB-HEA-016,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Rejsekort Pendlerkort,30,30,745.0,1,6,VALID_REJSEKORT_PENDLER
+DSB-HEA-017,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Rejsekort Pendlerkort,30,30,910.0,1,2,VALID_REJSEKORT_PENDLER
+DSB-HEA-018,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Rejsekort Pendlerkort,30,30,935.0,1,3,VALID_REJSEKORT_PENDLER
+DSB-HEA-019,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Rejsekort Pendlerkort,30,30,865.0,1,2,VALID_REJSEKORT_PENDLER
+DSB-HEA-020,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Rejsekort Pendlerkort,30,30,1045.0,1,6,VALID_REJSEKORT_PENDLER
+DSB-HEA-021,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Rejsekort Pendlerkort,30,30,980.0,1,6,VALID_REJSEKORT_PENDLER
+DSB-HEA-022,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendler Kombi,60,30,855.0,1,4,VALID_PENDLER_KOMBI
+DSB-HEA-023,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendler Kombi,60,30,1065.0,1,2,VALID_PENDLER_KOMBI
+DSB-HEA-024,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendler Kombi,60,30,1145.0,1,5,VALID_PENDLER_KOMBI
+DSB-HEA-025,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendler Kombi,60,30,1325.0,1,2,VALID_PENDLER_KOMBI
+DSB-HEA-026,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendler Kombi,60,30,855.0,1,5,VALID_PENDLER_KOMBI
+DSB-HEA-027,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Ungdomskort,30,30,585.0,1,4,VALID_UNGDOMSKORT
+DSB-HEA-028,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Ungdomskort,30,30,670.0,1,6,VALID_UNGDOMSKORT
+DSB-HEA-029,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Ungdomskort,30,30,530.0,1,4,VALID_UNGDOMSKORT
+DSB-HEA-030,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Ungdomskort,30,30,525.0,1,5,VALID_UNGDOMSKORT
+DSB-HEA-031,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Erhvervskort,365,30,855.0,1,4,VALID_ERHVERVSKORT
+DSB-HEA-032,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Erhvervskort,365,30,1060.0,1,4,VALID_ERHVERVSKORT
+DSB-HEA-033,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Erhvervskort,365,30,1375.0,1,5,VALID_ERHVERVSKORT
+DSB-HEA-034,Hellerup – Hillerød,Valby – Nørreport – Hellerup,"[""Valby \u2013 N\u00f8rreport \u2013 Hellerup"", ""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,810.0,1,2,VALID_MULTI_CORRIDOR
+DSB-HEA-035,Hellerup – Hillerød,Valby – Nørreport – Hellerup,"[""Valby \u2013 N\u00f8rreport \u2013 Hellerup"", ""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1125.0,1,5,VALID_MULTI_CORRIDOR
+DSB-HEA-036,Hellerup – Hillerød,Valby – Nørreport – Hellerup,"[""Valby \u2013 N\u00f8rreport \u2013 Hellerup"", ""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1160.0,1,5,VALID_MULTI_CORRIDOR
+DSB-HEA-037,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,780.0,0,4,ELIGIBLE_NO_NEMKONTO
+DSB-HEA-038,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,1115.0,0,5,ELIGIBLE_NO_NEMKONTO
+DSB-HEA-039,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,30,30,765.0,0,5,ELIGIBLE_NO_NEMKONTO
+DSB-HEA-040,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,14,14,1040.0,1,6,UNDER_30_DAYS
+DSB-HEA-041,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,29,29,860.0,1,3,UNDER_30_DAYS
+DSB-HEA-042,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendlerkort,29,29,720.0,1,4,UNDER_30_DAYS
+DSB-HEA-043,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-10,1,Pendlerkort,30,30,735.0,1,5,PERIOD_MISMATCH
+DSB-HEA-044,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-10,1,Pendlerkort,30,30,1065.0,1,5,PERIOD_MISMATCH
+DSB-HEA-045,Hellerup – Hillerød,Hellerup – Klampenborg,"[""Hellerup \u2013 Klampenborg""]",2026-11,1,Pendlerkort,30,30,930.0,1,4,ROUTE_MISMATCH
+DSB-HEA-046,Hellerup – Hillerød,Hellerup – Klampenborg,"[""Hellerup \u2013 Klampenborg""]",2026-11,1,Pendlerkort,30,30,955.0,1,6,ROUTE_MISMATCH
+DSB-HEA-047,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Pendler20,30,30,805.0,1,6,EXCLUDED_PENDLER20
+DSB-HEA-048,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,1,Rejsekort,30,30,510.0,1,3,INVALID_REJSEKORT
+DSB-HEA-049,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,0,Pendlerkort,30,30,855.0,1,5,NOT_PRE_REGISTERED
+DSB-HEA-050,Hellerup – Hillerød,Hellerup – Hillerød,"[""Hellerup \u2013 Hiller\u00f8d""]",2026-11,0,Pendlerkort,30,30,705.0,1,5,NOT_PRE_REGISTERED
+DSB-BOU-001,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1105.0,1,4,VALID_PENDLERKORT
+DSB-BOU-002,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,805.0,1,4,VALID_PENDLERKORT
+DSB-BOU-003,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1035.0,1,6,VALID_PENDLERKORT
+DSB-BOU-004,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,715.0,1,2,VALID_PENDLERKORT
+DSB-BOU-005,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,765.0,1,5,VALID_PENDLERKORT
+DSB-BOU-006,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1175.0,1,5,VALID_PENDLERKORT
+DSB-BOU-007,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,915.0,1,3,VALID_PENDLERKORT
+DSB-BOU-008,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1070.0,1,3,VALID_PENDLERKORT
+DSB-BOU-009,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1035.0,1,5,VALID_PENDLERKORT
+DSB-BOU-010,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1180.0,1,3,VALID_PENDLERKORT
+DSB-BOU-011,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,815.0,1,2,VALID_PENDLERKORT
+DSB-BOU-012,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,765.0,1,4,VALID_PENDLERKORT
+DSB-BOU-013,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,755.0,1,5,VALID_PENDLERKORT
+DSB-BOU-014,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1245.0,1,6,VALID_PENDLERKORT
+DSB-BOU-015,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Rejsekort Pendlerkort,30,30,795.0,1,3,VALID_REJSEKORT_PENDLER
+DSB-BOU-016,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Rejsekort Pendlerkort,30,30,1065.0,1,3,VALID_REJSEKORT_PENDLER
+DSB-BOU-017,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Rejsekort Pendlerkort,30,30,685.0,1,4,VALID_REJSEKORT_PENDLER
+DSB-BOU-018,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Rejsekort Pendlerkort,30,30,975.0,1,2,VALID_REJSEKORT_PENDLER
+DSB-BOU-019,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Rejsekort Pendlerkort,30,30,740.0,1,6,VALID_REJSEKORT_PENDLER
+DSB-BOU-020,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Rejsekort Pendlerkort,30,30,950.0,1,6,VALID_REJSEKORT_PENDLER
+DSB-BOU-021,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Rejsekort Pendlerkort,30,30,850.0,1,5,VALID_REJSEKORT_PENDLER
+DSB-BOU-022,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendler Kombi,60,30,1065.0,1,2,VALID_PENDLER_KOMBI
+DSB-BOU-023,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendler Kombi,60,30,1015.0,1,6,VALID_PENDLER_KOMBI
+DSB-BOU-024,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendler Kombi,60,30,1270.0,1,2,VALID_PENDLER_KOMBI
+DSB-BOU-025,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendler Kombi,60,30,1265.0,1,4,VALID_PENDLER_KOMBI
+DSB-BOU-026,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendler Kombi,60,30,970.0,1,2,VALID_PENDLER_KOMBI
+DSB-BOU-027,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Ungdomskort,30,30,460.0,1,4,VALID_UNGDOMSKORT
+DSB-BOU-028,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Ungdomskort,30,30,540.0,1,5,VALID_UNGDOMSKORT
+DSB-BOU-029,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Ungdomskort,30,30,655.0,1,3,VALID_UNGDOMSKORT
+DSB-BOU-030,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Ungdomskort,30,30,625.0,1,5,VALID_UNGDOMSKORT
+DSB-BOU-031,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Erhvervskort,365,30,1165.0,1,3,VALID_ERHVERVSKORT
+DSB-BOU-032,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Erhvervskort,365,30,1450.0,1,2,VALID_ERHVERVSKORT
+DSB-BOU-033,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Erhvervskort,365,30,1425.0,1,6,VALID_ERHVERVSKORT
+DSB-BOU-034,Valby – Høje Taastrup,Valby – Nørreport – Hellerup,"[""Valby \u2013 N\u00f8rreport \u2013 Hellerup"", ""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,825.0,1,4,VALID_MULTI_CORRIDOR
+DSB-BOU-035,Valby – Høje Taastrup,Valby – Nørreport – Hellerup,"[""Valby \u2013 N\u00f8rreport \u2013 Hellerup"", ""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1180.0,1,5,VALID_MULTI_CORRIDOR
+DSB-BOU-036,Valby – Høje Taastrup,Valby – Nørreport – Hellerup,"[""Valby \u2013 N\u00f8rreport \u2013 Hellerup"", ""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,935.0,1,5,VALID_MULTI_CORRIDOR
+DSB-BOU-037,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1200.0,0,2,ELIGIBLE_NO_NEMKONTO
+DSB-BOU-038,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1185.0,0,4,ELIGIBLE_NO_NEMKONTO
+DSB-BOU-039,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,30,30,1225.0,0,4,ELIGIBLE_NO_NEMKONTO
+DSB-BOU-040,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,21,21,875.0,1,6,UNDER_30_DAYS
+DSB-BOU-041,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,7,7,730.0,1,4,UNDER_30_DAYS
+DSB-BOU-042,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendlerkort,28,28,825.0,1,5,UNDER_30_DAYS
+DSB-BOU-043,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-10,1,Pendlerkort,30,30,1035.0,1,3,PERIOD_MISMATCH
+DSB-BOU-044,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-10,1,Pendlerkort,30,30,740.0,1,4,PERIOD_MISMATCH
+DSB-BOU-045,Valby – Høje Taastrup,Hellerup – Klampenborg,"[""Hellerup \u2013 Klampenborg""]",2026-11,1,Pendlerkort,30,30,1015.0,1,5,ROUTE_MISMATCH
+DSB-BOU-046,Valby – Høje Taastrup,Hellerup – Klampenborg,"[""Hellerup \u2013 Klampenborg""]",2026-11,1,Pendlerkort,30,30,905.0,1,6,ROUTE_MISMATCH
+DSB-BOU-047,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Pendler20,30,30,845.0,1,6,EXCLUDED_PENDLER20
+DSB-BOU-048,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,1,Rejsekort,30,30,465.0,1,5,INVALID_REJSEKORT
+DSB-BOU-049,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,0,Pendlerkort,30,30,1035.0,1,2,NOT_PRE_REGISTERED
+DSB-BOU-050,Valby – Høje Taastrup,Valby – Høje Taastrup,"[""Valby \u2013 H\u00f8je Taastrup""]",2026-11,0,Pendlerkort,30,30,1025.0,1,2,NOT_PRE_REGISTERED
+DSB-DIS-001,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,715.0,1,4,VALID_PENDLERKORT
+DSB-DIS-002,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,1000.0,1,3,VALID_PENDLERKORT
+DSB-DIS-003,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,1250.0,1,4,VALID_PENDLERKORT
+DSB-DIS-004,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,775.0,1,3,VALID_PENDLERKORT
+DSB-DIS-005,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,1045.0,1,6,VALID_PENDLERKORT
+DSB-DIS-006,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,935.0,1,4,VALID_PENDLERKORT
+DSB-DIS-007,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,790.0,1,4,VALID_PENDLERKORT
+DSB-DIS-008,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,1120.0,1,4,VALID_PENDLERKORT
+DSB-DIS-009,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,800.0,1,3,VALID_PENDLERKORT
+DSB-DIS-010,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,990.0,1,3,VALID_PENDLERKORT
+DSB-DIS-011,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,1055.0,1,3,VALID_PENDLERKORT
+DSB-DIS-012,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,685.0,1,3,VALID_PENDLERKORT
+DSB-DIS-013,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,760.0,1,2,VALID_PENDLERKORT
+DSB-DIS-014,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,1025.0,1,5,VALID_PENDLERKORT
+DSB-DIS-015,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Rejsekort Pendlerkort,30,30,805.0,1,2,VALID_REJSEKORT_PENDLER
+DSB-DIS-016,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Rejsekort Pendlerkort,30,30,810.0,1,2,VALID_REJSEKORT_PENDLER
+DSB-DIS-017,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Rejsekort Pendlerkort,30,30,790.0,1,3,VALID_REJSEKORT_PENDLER
+DSB-DIS-018,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Rejsekort Pendlerkort,30,30,945.0,1,5,VALID_REJSEKORT_PENDLER
+DSB-DIS-019,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Rejsekort Pendlerkort,30,30,1100.0,1,2,VALID_REJSEKORT_PENDLER
+DSB-DIS-020,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Rejsekort Pendlerkort,30,30,1060.0,1,2,VALID_REJSEKORT_PENDLER
+DSB-DIS-021,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Rejsekort Pendlerkort,30,30,1125.0,1,5,VALID_REJSEKORT_PENDLER
+DSB-DIS-022,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendler Kombi,60,30,1300.0,1,4,VALID_PENDLER_KOMBI
+DSB-DIS-023,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendler Kombi,60,30,1005.0,1,2,VALID_PENDLER_KOMBI
+DSB-DIS-024,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendler Kombi,60,30,825.0,1,5,VALID_PENDLER_KOMBI
+DSB-DIS-025,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendler Kombi,60,30,1105.0,1,5,VALID_PENDLER_KOMBI
+DSB-DIS-026,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendler Kombi,60,30,1190.0,1,4,VALID_PENDLER_KOMBI
+DSB-DIS-027,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Ungdomskort,30,30,495.0,1,4,VALID_UNGDOMSKORT
+DSB-DIS-028,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Ungdomskort,30,30,475.0,1,2,VALID_UNGDOMSKORT
+DSB-DIS-029,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Ungdomskort,30,30,485.0,1,4,VALID_UNGDOMSKORT
+DSB-DIS-030,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Ungdomskort,30,30,670.0,1,2,VALID_UNGDOMSKORT
+DSB-DIS-031,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Erhvervskort,365,30,1395.0,1,3,VALID_ERHVERVSKORT
+DSB-DIS-032,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Erhvervskort,365,30,1185.0,1,6,VALID_ERHVERVSKORT
+DSB-DIS-033,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Erhvervskort,365,30,1340.0,1,4,VALID_ERHVERVSKORT
+DSB-DIS-034,Svanemøllen – Farum,Valby – Nørreport – Hellerup,"[""Valby \u2013 N\u00f8rreport \u2013 Hellerup"", ""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,820.0,1,3,VALID_MULTI_CORRIDOR
+DSB-DIS-035,Svanemøllen – Farum,Valby – Nørreport – Hellerup,"[""Valby \u2013 N\u00f8rreport \u2013 Hellerup"", ""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,845.0,1,3,VALID_MULTI_CORRIDOR
+DSB-DIS-036,Svanemøllen – Farum,Valby – Nørreport – Hellerup,"[""Valby \u2013 N\u00f8rreport \u2013 Hellerup"", ""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,710.0,1,3,VALID_MULTI_CORRIDOR
+DSB-DIS-037,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,860.0,0,6,ELIGIBLE_NO_NEMKONTO
+DSB-DIS-038,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,1250.0,0,2,ELIGIBLE_NO_NEMKONTO
+DSB-DIS-039,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,30,30,1165.0,0,6,ELIGIBLE_NO_NEMKONTO
+DSB-DIS-040,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,14,14,735.0,1,2,UNDER_30_DAYS
+DSB-DIS-041,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,14,14,1075.0,1,3,UNDER_30_DAYS
+DSB-DIS-042,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendlerkort,21,21,710.0,1,4,UNDER_30_DAYS
+DSB-DIS-043,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-10,1,Pendlerkort,30,30,945.0,1,2,PERIOD_MISMATCH
+DSB-DIS-044,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-10,1,Pendlerkort,30,30,1230.0,1,5,PERIOD_MISMATCH
+DSB-DIS-045,Svanemøllen – Farum,Hellerup – Klampenborg,"[""Hellerup \u2013 Klampenborg""]",2026-11,1,Pendlerkort,30,30,1075.0,1,4,ROUTE_MISMATCH
+DSB-DIS-046,Svanemøllen – Farum,Hellerup – Klampenborg,"[""Hellerup \u2013 Klampenborg""]",2026-11,1,Pendlerkort,30,30,960.0,1,6,ROUTE_MISMATCH
+DSB-DIS-047,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Pendler20,30,30,830.0,1,2,EXCLUDED_PENDLER20
+DSB-DIS-048,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,1,Rejsekort,30,30,645.0,1,5,INVALID_REJSEKORT
+DSB-DIS-049,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,0,Pendlerkort,30,30,875.0,1,5,NOT_PRE_REGISTERED
+DSB-DIS-050,Svanemøllen – Farum,Svanemøllen – Farum,"[""Svanem\u00f8llen \u2013 Farum""]",2026-11,0,Pendlerkort,30,30,930.0,1,4,NOT_PRE_REGISTERED

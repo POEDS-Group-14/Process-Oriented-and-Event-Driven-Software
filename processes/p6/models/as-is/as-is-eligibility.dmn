@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+             id="Definitions_CheckEligibility_AsIs"
+             name="AS-IS: Check Commuter Eligibility (Real DSB Rules)"
+             namespace="http://camunda.org/schema/1.0/dmn"
+             exporter="Camunda Modeler"
+             exporterVersion="5.20.0"
+             modeler:executionPlatform="Camunda Cloud"
+             modeler:executionPlatformVersion="8.8.0">
+  <decision id="Decision_CheckEligibility_AsIs" name="AS-IS: Check Commuter Eligibility (Single Corridor, Silent)">
+    <decisionTable id="DecisionTable_Eligibility" hitPolicy="FIRST">
+      <input id="Input_PreRegistered" label="Pre-registered before expiry?">
+        <inputExpression id="InputExpr_PreRegistered" typeRef="boolean">
+          <text>commuter.preRegistered</text>
+        </inputExpression>
+      </input>
+      <input id="Input_CardType" label="Card Type">
+        <inputExpression id="InputExpr_CardType" typeRef="string">
+          <text>commuter.cardType</text>
+        </inputExpression>
+      </input>
+      <input id="Input_ValidDays" label="Card Validity Duration (Days)">
+        <inputExpression id="InputExpr_ValidDays" typeRef="number">
+          <text>commuter.validDaysInPeriod</text>
+        </inputExpression>
+      </input>
+      <input id="Input_SingleRoute" label="Matches Single Registered Corridor?">
+        <inputExpression id="InputExpr_SingleRoute" typeRef="boolean">
+          <text>commuter.routeId = routeId</text>
+        </inputExpression>
+      </input>
+      <input id="Input_ValidPeriod" label="Pass Active in Evaluated Month?">
+        <inputExpression id="InputExpr_ValidPeriod" typeRef="boolean">
+          <text>commuter.validPeriod = period</text>
+        </inputExpression>
+      </input>
+      <output id="Output_IsEligible" label="Is Eligible" name="isEligible" typeRef="boolean" />
+      <rule id="Rule_Eligible_Pass">
+        <description>Real DSB AS-IS: pre-registered qualifying pass (&gt;= 30 days) matching single registered corridor and month (no rejection reason output)</description>
+        <inputEntry id="Entry_PreReg_1"><text>true</text></inputEntry>
+        <inputEntry id="Entry_CardType_1"><text>"Pendlerkort", "Rejsekort Pendlerkort", "Pendler Kombi", "Ungdomskort", "Erhvervskort"</text></inputEntry>
+        <inputEntry id="Entry_ValidDays_1"><text>&gt;= 30</text></inputEntry>
+        <inputEntry id="Entry_SingleRoute_1"><text>true</text></inputEntry>
+        <inputEntry id="Entry_ValidPeriod_1"><text>true</text></inputEntry>
+        <outputEntry id="Entry_Out_1"><text>true</text></outputEntry>
+      </rule>
+      <rule id="Rule_NotEligible_Fallback">
+        <description>All other cases (not pre-registered, excluded card like Pendler20, &lt; 30 days, wrong/secondary corridor, or wrong month) — silent rejection</description>
+        <inputEntry id="Entry_PreReg_2"><text></text></inputEntry>
+        <inputEntry id="Entry_CardType_2"><text></text></inputEntry>
+        <inputEntry id="Entry_ValidDays_2"><text></text></inputEntry>
+        <inputEntry id="Entry_SingleRoute_2"><text></text></inputEntry>
+        <inputEntry id="Entry_ValidPeriod_2"><text></text></inputEntry>
+        <outputEntry id="Entry_Out_2"><text>false</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape dmnElementRef="Decision_CheckEligibility_AsIs">
+        <dc:Bounds height="80" width="220" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

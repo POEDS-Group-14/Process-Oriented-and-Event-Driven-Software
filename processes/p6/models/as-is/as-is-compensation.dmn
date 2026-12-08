@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+             id="Definitions_CalculateCompensation_AsIs"
+             name="AS-IS: Calculate Compensation Amount"
+             namespace="http://camunda.org/schema/1.0/dmn"
+             exporter="Camunda Modeler"
+             exporterVersion="5.20.0"
+             modeler:executionPlatform="Camunda Cloud"
+             modeler:executionPlatformVersion="8.8.0">
+  <decision id="Decision_CalculateCompensationAmount_AsIs" name="AS-IS: Calculate Compensation Amount (&gt;= 30 days)">
+    <decisionTable id="DecisionTable_Compensation" hitPolicy="FIRST">
+      <input id="Input_Shortfall" label="Punctuality Shortfall Below Target (%)">
+        <inputExpression id="InputExpr_Shortfall" typeRef="number">
+          <text>targetPunctuality - punctuality</text>
+        </inputExpression>
+      </input>
+      <input id="Input_CardPrice" label="Monthly Card Price (DKK)">
+        <inputExpression id="InputExpr_CardPrice" typeRef="number">
+          <text>commuter.cardPriceDkk</text>
+        </inputExpression>
+      </input>
+      <input id="Input_ValidDays" label="Card Validity Duration (Days)">
+        <inputExpression id="InputExpr_ValidDays" typeRef="number">
+          <text>commuter.validDaysInPeriod</text>
+        </inputExpression>
+      </input>
+      <output id="Output_CompensationAmount" label="Compensation Amount (DKK)" name="compensationAmount" typeRef="number" />
+      <rule id="Rule_Under30Days">
+        <description>Cards valid for under 30 days receive 0 DKK</description>
+        <inputEntry id="Entry_Shortfall_U30"><text></text></inputEntry>
+        <inputEntry id="Entry_Price_U30"><text></text></inputEntry>
+        <inputEntry id="Entry_Days_U30"><text>&lt; 30</text></inputEntry>
+        <outputEntry id="Entry_Comp_U30"><text>0</text></outputEntry>
+      </rule>
+      <rule id="Rule_SevereCap">
+        <description>Severe disruption (&gt; 50% shortfall below target): capped at 50% of monthly card price</description>
+        <inputEntry id="Entry_Shortfall_Cap"><text>&gt; 50</text></inputEntry>
+        <inputEntry id="Entry_Price_Cap"><text>&gt; 0</text></inputEntry>
+        <inputEntry id="Entry_Days_Cap"><text>&gt;= 30</text></inputEntry>
+        <outputEntry id="Entry_Comp_Cap">
+          <text>round half up(commuter.cardPriceDkk * 0.50, 2)</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_ShortfallProportional">
+        <description>DSB shortfall refund: (targetPunctuality - punctuality)% of monthly card price for qualifying 30+ day pass</description>
+        <inputEntry id="Entry_Shortfall_Prop"><text>&gt; 0</text></inputEntry>
+        <inputEntry id="Entry_Price_Prop"><text>&gt; 0</text></inputEntry>
+        <inputEntry id="Entry_Days_Prop"><text>&gt;= 30</text></inputEntry>
+        <outputEntry id="Entry_Comp_Prop">
+          <text>round half up(commuter.cardPriceDkk * ((targetPunctuality - punctuality) / 100), 2)</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_Fallback_Zero">
+        <description>Target met, 0 card price, or invalid duration</description>
+        <inputEntry id="Entry_Shortfall_Fallback"><text></text></inputEntry>
+        <inputEntry id="Entry_Price_Fallback"><text></text></inputEntry>
+        <inputEntry id="Entry_Days_Fallback"><text></text></inputEntry>
+        <outputEntry id="Entry_Comp_Fallback"><text>0</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape dmnElementRef="Decision_CalculateCompensationAmount_AsIs">
+        <dc:Bounds height="80" width="220" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

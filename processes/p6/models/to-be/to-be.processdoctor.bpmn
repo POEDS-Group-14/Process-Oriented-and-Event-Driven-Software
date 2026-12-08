@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  id="Definitions_ToBe_ProcessDoctor"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_ToBe_ProcessDoctor" name="TO-BE: DSB S-Train Commuter Guarantee (Process DoCtoR)" isExecutable="false">
+    <bpmn:startEvent id="Start_ToBe" name="EvaluationStarted">
+      <bpmn:outgoing>T1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="T_Collect" name="DailyReportsCollected">
+      <bpmn:incoming>T1</bpmn:incoming>
+      <bpmn:outgoing>T2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_TargetSplit" name="Punctuality below target?">
+      <bpmn:incoming>T2</bpmn:incoming>
+      <bpmn:outgoing>T3_Met</bpmn:outgoing>
+      <bpmn:outgoing>T3_Miss</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_Archive" name="PunctualityArchived">
+      <bpmn:incoming>T3_Met</bpmn:incoming>
+      <bpmn:outgoing>T4_Met</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Retrieve" name="CommutersRetrieved">
+      <bpmn:incoming>T3_Miss</bpmn:incoming>
+      <bpmn:outgoing>T4_Miss</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_EligSplit" name="Eligible (30+ days, card, route, month)?">
+      <bpmn:incoming>T4_Miss</bpmn:incoming>
+      <bpmn:outgoing>T5_Yes</bpmn:outgoing>
+      <bpmn:outgoing>T5_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_Precheck" name="PayoutPrechecked">
+      <bpmn:incoming>T5_Yes</bpmn:incoming>
+      <bpmn:outgoing>T6_Pre</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_PreSplit" name="Pre-check outcome?">
+      <bpmn:incoming>T6_Pre</bpmn:incoming>
+      <bpmn:outgoing>T7_Auto</bpmn:outgoing>
+      <bpmn:outgoing>T7_Esc</bpmn:outgoing>
+      <bpmn:outgoing>T7_Dup</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_PayOk" name="PayoutProcessed">
+      <bpmn:incoming>T7_Auto</bpmn:incoming>
+      <bpmn:outgoing>T8_Auto</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Escalate" name="PaymentExceptionEscalated">
+      <bpmn:incoming>T7_Esc</bpmn:incoming>
+      <bpmn:outgoing>T8_Esc</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_PreMerge">
+      <bpmn:incoming>T8_Auto</bpmn:incoming>
+      <bpmn:incoming>T8_Esc</bpmn:incoming>
+      <bpmn:incoming>T7_Dup</bpmn:incoming>
+      <bpmn:outgoing>T9_Pre</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_EligMerge">
+      <bpmn:incoming>T9_Pre</bpmn:incoming>
+      <bpmn:incoming>T5_No</bpmn:incoming>
+      <bpmn:outgoing>T10_Notify</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_Notify" name="CommuterNotified">
+      <bpmn:incoming>T10_Notify</bpmn:incoming>
+      <bpmn:outgoing>T11_Emit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Emit" name="MonthlyBatchEvaluated">
+      <bpmn:incoming>T11_Emit</bpmn:incoming>
+      <bpmn:outgoing>T12_Miss</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_TargetMerge">
+      <bpmn:incoming>T4_Met</bpmn:incoming>
+      <bpmn:incoming>T12_Miss</bpmn:incoming>
+      <bpmn:outgoing>T13_End</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_ToBe" name="EvaluationCompleted">
+      <bpmn:incoming>T13_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="T1" sourceRef="Start_ToBe" targetRef="T_Collect" />
+    <bpmn:sequenceFlow id="T2" sourceRef="T_Collect" targetRef="GW_TargetSplit" />
+    <bpmn:sequenceFlow id="T3_Met" sourceRef="GW_TargetSplit" targetRef="T_Archive" />
+    <bpmn:sequenceFlow id="T3_Miss" sourceRef="GW_TargetSplit" targetRef="T_Retrieve" />
+    <bpmn:sequenceFlow id="T4_Met" sourceRef="T_Archive" targetRef="GW_TargetMerge" />
+    <bpmn:sequenceFlow id="T4_Miss" sourceRef="T_Retrieve" targetRef="GW_EligSplit" />
+    <bpmn:sequenceFlow id="T5_Yes" sourceRef="GW_EligSplit" targetRef="T_Precheck" />
+    <bpmn:sequenceFlow id="T5_No" sourceRef="GW_EligSplit" targetRef="GW_EligMerge" />
+    <bpmn:sequenceFlow id="T6_Pre" sourceRef="T_Precheck" targetRef="GW_PreSplit" />
+    <bpmn:sequenceFlow id="T7_Auto" sourceRef="GW_PreSplit" targetRef="T_PayOk" />
+    <bpmn:sequenceFlow id="T7_Esc" sourceRef="GW_PreSplit" targetRef="T_Escalate" />
+    <bpmn:sequenceFlow id="T7_Dup" sourceRef="GW_PreSplit" targetRef="GW_PreMerge" />
+    <bpmn:sequenceFlow id="T8_Auto" sourceRef="T_PayOk" targetRef="GW_PreMerge" />
+    <bpmn:sequenceFlow id="T8_Esc" sourceRef="T_Escalate" targetRef="GW_PreMerge" />
+    <bpmn:sequenceFlow id="T9_Pre" sourceRef="GW_PreMerge" targetRef="GW_EligMerge" />
+    <bpmn:sequenceFlow id="T10_Notify" sourceRef="GW_EligMerge" targetRef="T_Notify" />
+    <bpmn:sequenceFlow id="T11_Emit" sourceRef="T_Notify" targetRef="T_Emit" />
+    <bpmn:sequenceFlow id="T12_Miss" sourceRef="T_Emit" targetRef="GW_TargetMerge" />
+    <bpmn:sequenceFlow id="T13_End" sourceRef="GW_TargetMerge" targetRef="End_ToBe" />
+  </bpmn:process>
+</bpmn:definitions>

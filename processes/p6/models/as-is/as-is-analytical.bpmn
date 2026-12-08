@@ -3,27 +3,20 @@
                   xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
                   xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
                   xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
-                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
-                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                  id="Definitions_Process6_SESE_C8"
+                  id="Definitions_Process6_Analytical"
                   targetNamespace="http://bpmn.io/schema/bpmn"
                   exporter="Camunda Modeler"
-                  exporterVersion="5.20.0"
-                  modeler:executionPlatform="Camunda Cloud"
-                  modeler:executionPlatformVersion="8.8.0">
-
-  <bpmn:error id="Error_PaymentFailed" name="PaymentFailedError" errorCode="NEMKONTO_ERR" />
+                  exporterVersion="5.20.0">
 
   <bpmn:collaboration id="Collaboration_DSB_CommuterGuarantee">
-    <bpmn:participant id="Participant_TelemetryProvider" name="Telemetry &amp; Siddhi CEP Layer (Banedanmark / S-Train Stream)" />
-    <bpmn:participant id="Participant_DSB_System" name="DSB Commuter Guarantee System" processRef="Process_6_CommuterGuarantee" />
+    <bpmn:participant id="Participant_TelemetryProvider" name="Telemetry / Traffic Data Provider (Banedanmark / Rejseplanen / DOT)" />
+    <bpmn:participant id="Participant_DSB_System" name="DSB Commuter Guarantee System" processRef="Process_6_Analytical" />
     <bpmn:participant id="Participant_NemKonto" name="NemKonto / Banking Infrastructure" />
     <bpmn:participant id="Participant_Commuter" name="Commuter (Customer)" />
 
-    <bpmn:messageFlow id="MsgFlow_CEPTrigger" name="Monthly evaluation trigger" sourceRef="Participant_TelemetryProvider" targetRef="StartEvent_OnDemand" />
-    <bpmn:messageFlow id="MsgFlow_CollectStats" name="Aggregated route telemetry" sourceRef="Participant_TelemetryProvider" targetRef="Task_CollectDailyReports" />
-    <bpmn:messageFlow id="MsgFlow_CEPEventsOut" name="Batch outcomes &amp; CEP summary" sourceRef="Task_EmitCEPEvents" targetRef="Participant_TelemetryProvider" />
+    <!-- Message Flows -->
+    <bpmn:messageFlow id="MsgFlow_TelemetryIn" name="Raw S-train arrival/delay events" sourceRef="Participant_TelemetryProvider" targetRef="Start_TelemetryStream" />
     <bpmn:messageFlow id="MsgFlow_NemKontoReq" name="Payout request" sourceRef="Task_PayNemKonto" targetRef="Participant_NemKonto" />
     <bpmn:messageFlow id="MsgFlow_NemKontoRes" name="Confirmation / NEMKONTO_ERR" sourceRef="Participant_NemKonto" targetRef="Task_PayNemKonto" />
     <bpmn:messageFlow id="MsgFlow_FailureContact" name="Request updated bank details" sourceRef="Task_HandlePaymentFailure" targetRef="Participant_Commuter" />
@@ -31,16 +24,17 @@
     <bpmn:messageFlow id="MsgFlow_NotifyOut" name="Compensation status (e-Boks / Email)" sourceRef="Task_NotifyCommuter" targetRef="Participant_Commuter" />
   </bpmn:collaboration>
 
-  <bpmn:process id="Process_6_CommuterGuarantee" name="P6 - DSB S-Train Commuter Guarantee (SESE - Camunda 8)" isExecutable="true">
+  <bpmn:process id="Process_6_Analytical" name="P6 - DSB S-Train Commuter Guarantee (Analytical Collaboration)" isExecutable="false">
     <bpmn:laneSet id="LaneSet_DSB">
-      <bpmn:lane id="Lane_DataCEP" name="Data &amp; CEP Interface (Siddhi / Analytics)">
+      <bpmn:lane id="Lane_DataCEP" name="Data &amp; CEP Layer (Siddhi / Analytics)">
+        <bpmn:flowNodeRef>Start_TelemetryStream</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IngestTelemetry</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_DailyReportStored</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_CollectDailyReports</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_EmitCEPEvents</bpmn:flowNodeRef>
       </bpmn:lane>
-      <bpmn:lane id="Lane_Orchestration" name="Compensation Orchestration Engine (Camunda Zeebe)">
+      <bpmn:lane id="Lane_Orchestration" name="Compensation Orchestration Engine (Camunda)">
         <bpmn:flowNodeRef>StartEvent_Monthly</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>StartEvent_OnDemand</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Gateway_StartMerge</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_CalculatePunctuality</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_PunctualityCheck</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_ArchivePunctuality</bpmn:flowNodeRef>
@@ -52,41 +46,45 @@
       <bpmn:lane id="Lane_BackOffice" name="Customer Service / Finance Back-Office" />
     </bpmn:laneSet>
 
-    <!-- Data Stores & Data Objects -->
+    <!-- Data Stores &amp; Data Objects -->
     <bpmn:dataStoreReference id="DataStore_PunctualityArchive" name="Daily Punctuality Archive (by Route)" />
     <bpmn:dataStoreReference id="DataStore_CommuterCRM" name="Commuter Card Registry (CRM)" />
     <bpmn:dataStoreReference id="DataStore_AuditLedger" name="Audit / Payout Ledger" />
     <bpmn:dataStoreReference id="DataStore_AuditLedger_Local" name="Audit / Payout Ledger" />
 
     <bpmn:dataObject id="DataObjDef_DailyReports" isCollection="true" />
-    <bpmn:dataObjectReference id="DataObj_DailyReports" name="Route Telemetry Summary" dataObjectRef="DataObjDef_DailyReports" />
+    <bpmn:dataObjectReference id="DataObj_DailyReports" name="Daily Route Reports" dataObjectRef="DataObjDef_DailyReports" />
 
     <bpmn:dataObject id="DataObjDef_CommuterList" isCollection="true" />
     <bpmn:dataObjectReference id="DataObj_CommuterList" name="Registered Commuters" dataObjectRef="DataObjDef_CommuterList" />
 
-    <!-- Start Events: Scheduled Monthly + On-Demand CEP Trigger -->
+    <!-- Decoupled Continuous CEP Ingestion (Lane 1) -->
+    <bpmn:startEvent id="Start_TelemetryStream" name="Daily train events received">
+      <bpmn:outgoing>Flow_TelemetryToIngest</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Telemetry" />
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_IngestTelemetry" name="Ingest &amp; aggregate daily route telemetry">
+      <bpmn:incoming>Flow_TelemetryToIngest</bpmn:incoming>
+      <bpmn:outgoing>Flow_IngestToEnd</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataAssoc_WritePunctuality">
+        <bpmn:targetRef>DataStore_PunctualityArchive</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="End_DailyReportStored" name="Daily report stored">
+      <bpmn:incoming>Flow_IngestToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Main Monthly Batch Process (15th of month, post-expiry) -->
     <bpmn:startEvent id="StartEvent_Monthly" name="Monthly evaluation (15th of month)">
-      <bpmn:outgoing>Flow_MonthlyToStartMerge</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ToCollect</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerEventDefinition_Monthly">
-        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">0 0 0 15 * *</bpmn:timeCycle>
+        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">0 0 0 15 * ?</bpmn:timeCycle>
       </bpmn:timerEventDefinition>
     </bpmn:startEvent>
 
-    <bpmn:startEvent id="StartEvent_OnDemand" name="CEP monthly evaluation trigger">
-      <bpmn:outgoing>Flow_OnDemandToStartMerge</bpmn:outgoing>
-    </bpmn:startEvent>
-
-    <bpmn:exclusiveGateway id="Gateway_StartMerge" gatewayDirection="Converging">
-      <bpmn:incoming>Flow_MonthlyToStartMerge</bpmn:incoming>
-      <bpmn:incoming>Flow_OnDemandToStartMerge</bpmn:incoming>
-      <bpmn:outgoing>Flow_ToCollect</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-
-    <!-- Collect aggregated route telemetry from Data & CEP Layer -->
-    <bpmn:serviceTask id="Task_CollectDailyReports" name="Collect route telemetry summary">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="collect-daily-reports" />
-      </bpmn:extensionElements>
+    <bpmn:serviceTask id="Task_CollectDailyReports" name="Collect daily route reports">
       <bpmn:incoming>Flow_ToCollect</bpmn:incoming>
       <bpmn:outgoing>Flow_ToCalculatePunctuality</bpmn:outgoing>
       <bpmn:property id="Prop_CollectIn" name="__targetRef_placeholder" />
@@ -99,11 +97,7 @@
       </bpmn:dataOutputAssociation>
     </bpmn:serviceTask>
 
-    <!-- Calculate monthly punctuality (FEEL Script Task) -->
     <bpmn:scriptTask id="Task_CalculatePunctuality" name="Calculate route punctuality">
-      <bpmn:extensionElements>
-        <zeebe:script expression="=if scheduledArrivals &gt; 0 then (onTimeArrivals / scheduledArrivals) * 100 else 100" resultVariable="punctuality" />
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_ToCalculatePunctuality</bpmn:incoming>
       <bpmn:outgoing>Flow_ToGatewayTarget</bpmn:outgoing>
       <bpmn:property id="Prop_CalcIn" name="__targetRef_placeholder" />
@@ -113,18 +107,14 @@
       </bpmn:dataInputAssociation>
     </bpmn:scriptTask>
 
-    <!-- Exclusive Split Gateway: Route punctuality < 92.4%? -->
-    <bpmn:exclusiveGateway id="Gateway_PunctualityCheck" name="Route punctuality &lt; target?" gatewayDirection="Diverging">
+    <bpmn:exclusiveGateway id="Gateway_PunctualityCheck" name="Route punctuality &lt; 92.4%?">
       <bpmn:incoming>Flow_ToGatewayTarget</bpmn:incoming>
       <bpmn:outgoing>Flow_BelowTarget</bpmn:outgoing>
       <bpmn:outgoing>Flow_TargetMet</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <!-- Target Met Branch: Archive monthly punctuality report -->
+    <!-- Target Met Branch (Audit Trail) -->
     <bpmn:serviceTask id="Task_ArchivePunctuality" name="Archive monthly punctuality report">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="archive-punctuality" />
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_TargetMet</bpmn:incoming>
       <bpmn:outgoing>Flow_ArchiveToMerge</bpmn:outgoing>
       <bpmn:dataOutputAssociation id="DataAssoc_ArchiveToLedger">
@@ -132,11 +122,8 @@
       </bpmn:dataOutputAssociation>
     </bpmn:serviceTask>
 
-    <!-- Below Target Branch (Data Minimization): Fetch registered commuters only when < target -->
+    <!-- Below Target Branch (Data Minimization: Fetch Pre-Registered Commuters Only When Needed) -->
     <bpmn:serviceTask id="Task_RetrieveCommuters" name="Retrieve registered commuters (by route &amp; validity)">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="retrieve-commuters" />
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_BelowTarget</bpmn:incoming>
       <bpmn:outgoing>Flow_CommutersToSub</bpmn:outgoing>
       <bpmn:property id="Prop_CRMIn" name="__targetRef_placeholder" />
@@ -149,16 +136,8 @@
       </bpmn:dataOutputAssociation>
     </bpmn:serviceTask>
 
-    <!-- Multi-Instance Subprocess per commuter (strictly 1-to-1 SESE paired gateways) -->
+    <!-- Multi-Instance Subprocess per Commuter -->
     <bpmn:subProcess id="SubProcess_CommuterEvaluation" name="Evaluate and Compensate Commuter (Multi-Instance)">
-      <bpmn:extensionElements>
-        <zeebe:ioMapping>
-          <zeebe:input source="=null" target="isEligible" />
-          <zeebe:input source="=0" target="compensationAmount" />
-          <zeebe:input source="=false" target="paymentSuccess" />
-          <zeebe:input source="=null" target="commuterResult" />
-        </zeebe:ioMapping>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_CommutersToSub</bpmn:incoming>
       <bpmn:outgoing>Flow_SubToEmitCEP</bpmn:outgoing>
       <bpmn:property id="Prop_SubIn" name="__targetRef_placeholder" />
@@ -166,79 +145,57 @@
         <bpmn:sourceRef>DataObj_CommuterList</bpmn:sourceRef>
         <bpmn:targetRef>Prop_SubIn</bpmn:targetRef>
       </bpmn:dataInputAssociation>
-      <bpmn:multiInstanceLoopCharacteristics isSequential="false">
-        <bpmn:extensionElements>
-          <zeebe:loopCharacteristics inputCollection="=commuterList"
-                                     inputElement="commuter"
-                                     outputCollection="evaluationResults"
-                                     outputElement="=commuterResult" />
-        </bpmn:extensionElements>
-      </bpmn:multiInstanceLoopCharacteristics>
+      <bpmn:multiInstanceLoopCharacteristics />
 
       <bpmn:startEvent id="SubStart_Commuter" name="Start commuter eval">
         <bpmn:outgoing>SubFlow_ToEligibility</bpmn:outgoing>
       </bpmn:startEvent>
 
       <bpmn:businessRuleTask id="Task_CheckEligibility" name="Check eligibility: pre-registered &amp; valid card (DMN)">
-        <bpmn:extensionElements>
-          <zeebe:calledDecision decisionId="Decision_CheckEligibility" resultVariable="isEligible" />
-        </bpmn:extensionElements>
         <bpmn:incoming>SubFlow_ToEligibility</bpmn:incoming>
         <bpmn:outgoing>SubFlow_ToEligibleGateway</bpmn:outgoing>
       </bpmn:businessRuleTask>
 
-      <bpmn:exclusiveGateway id="Gateway_EligibleSplit" name="Eligible?" gatewayDirection="Diverging">
+      <bpmn:exclusiveGateway id="Gateway_EligibleSplit" name="Eligible?">
         <bpmn:incoming>SubFlow_ToEligibleGateway</bpmn:incoming>
         <bpmn:outgoing>SubFlow_EligibleYes</bpmn:outgoing>
         <bpmn:outgoing>SubFlow_EligibleNo</bpmn:outgoing>
       </bpmn:exclusiveGateway>
 
       <bpmn:businessRuleTask id="Task_CalculateCompensation" name="Calculate compensation for validity window (DMN)">
-        <bpmn:extensionElements>
-          <zeebe:calledDecision decisionId="Decision_CalculateCompensationAmount" resultVariable="compensationAmount" />
-        </bpmn:extensionElements>
         <bpmn:incoming>SubFlow_EligibleYes</bpmn:incoming>
         <bpmn:outgoing>SubFlow_ToPayNemKonto</bpmn:outgoing>
       </bpmn:businessRuleTask>
 
       <bpmn:serviceTask id="Task_PayNemKonto" name="Pay to NemKonto (within 10 banking days)">
-        <bpmn:extensionElements>
-          <zeebe:taskDefinition type="pay-nemkonto" />
-        </bpmn:extensionElements>
         <bpmn:incoming>SubFlow_ToPayNemKonto</bpmn:incoming>
         <bpmn:outgoing>SubFlow_ToPaymentGateway</bpmn:outgoing>
       </bpmn:serviceTask>
 
-      <bpmn:exclusiveGateway id="Gateway_PaymentSplit" name="Payment succeeded?" gatewayDirection="Diverging">
+      <bpmn:exclusiveGateway id="Gateway_PaymentSplit" name="Payment succeeded?">
         <bpmn:incoming>SubFlow_ToPaymentGateway</bpmn:incoming>
         <bpmn:outgoing>SubFlow_PaymentOk</bpmn:outgoing>
         <bpmn:outgoing>SubFlow_PaymentFailed</bpmn:outgoing>
       </bpmn:exclusiveGateway>
 
       <bpmn:userTask id="Task_HandlePaymentFailure" name="Handle payment failure">
-        <bpmn:extensionElements>
-          <zeebe:userTask />
-        </bpmn:extensionElements>
         <bpmn:incoming>SubFlow_PaymentFailed</bpmn:incoming>
         <bpmn:outgoing>SubFlow_ManualToPaymentMerge</bpmn:outgoing>
       </bpmn:userTask>
 
-      <bpmn:exclusiveGateway id="Gateway_PaymentMerge" gatewayDirection="Converging">
+      <bpmn:exclusiveGateway id="Gateway_PaymentMerge">
         <bpmn:incoming>SubFlow_PaymentOk</bpmn:incoming>
         <bpmn:incoming>SubFlow_ManualToPaymentMerge</bpmn:incoming>
-        <bpmn:outgoing>SubFlow_PaymentMergeToEligibleMerge</bpmn:outgoing>
+        <bpmn:outgoing>SubFlow_PaymentToEligibleMerge</bpmn:outgoing>
       </bpmn:exclusiveGateway>
 
-      <bpmn:exclusiveGateway id="Gateway_EligibleMerge" gatewayDirection="Converging">
-        <bpmn:incoming>SubFlow_PaymentMergeToEligibleMerge</bpmn:incoming>
+      <bpmn:exclusiveGateway id="Gateway_EligibleMerge">
+        <bpmn:incoming>SubFlow_PaymentToEligibleMerge</bpmn:incoming>
         <bpmn:incoming>SubFlow_EligibleNo</bpmn:incoming>
         <bpmn:outgoing>SubFlow_ToNotify</bpmn:outgoing>
       </bpmn:exclusiveGateway>
 
       <bpmn:sendTask id="Task_NotifyCommuter" name="Notify commuter">
-        <bpmn:extensionElements>
-          <zeebe:taskDefinition type="notify-commuter" />
-        </bpmn:extensionElements>
         <bpmn:incoming>SubFlow_ToNotify</bpmn:incoming>
         <bpmn:outgoing>SubFlow_ToSubEnd</bpmn:outgoing>
       </bpmn:sendTask>
@@ -249,31 +206,20 @@
 
       <bpmn:sequenceFlow id="SubFlow_ToEligibility" sourceRef="SubStart_Commuter" targetRef="Task_CheckEligibility" />
       <bpmn:sequenceFlow id="SubFlow_ToEligibleGateway" sourceRef="Task_CheckEligibility" targetRef="Gateway_EligibleSplit" />
-      <bpmn:sequenceFlow id="SubFlow_EligibleYes" name="Yes" sourceRef="Gateway_EligibleSplit" targetRef="Task_CalculateCompensation">
-        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=isEligible = true</bpmn:conditionExpression>
-      </bpmn:sequenceFlow>
-      <bpmn:sequenceFlow id="SubFlow_EligibleNo" name="No" sourceRef="Gateway_EligibleSplit" targetRef="Gateway_EligibleMerge">
-        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=isEligible = false</bpmn:conditionExpression>
-      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="SubFlow_EligibleYes" name="Yes" sourceRef="Gateway_EligibleSplit" targetRef="Task_CalculateCompensation" />
+      <bpmn:sequenceFlow id="SubFlow_EligibleNo" name="No" sourceRef="Gateway_EligibleSplit" targetRef="Gateway_EligibleMerge" />
       <bpmn:sequenceFlow id="SubFlow_ToPayNemKonto" sourceRef="Task_CalculateCompensation" targetRef="Task_PayNemKonto" />
       <bpmn:sequenceFlow id="SubFlow_ToPaymentGateway" sourceRef="Task_PayNemKonto" targetRef="Gateway_PaymentSplit" />
-      <bpmn:sequenceFlow id="SubFlow_PaymentOk" name="Yes" sourceRef="Gateway_PaymentSplit" targetRef="Gateway_PaymentMerge">
-        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=paymentSuccess = true</bpmn:conditionExpression>
-      </bpmn:sequenceFlow>
-      <bpmn:sequenceFlow id="SubFlow_PaymentFailed" name="No (NEMKONTO_ERR)" sourceRef="Gateway_PaymentSplit" targetRef="Task_HandlePaymentFailure">
-        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=paymentSuccess = false</bpmn:conditionExpression>
-      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="SubFlow_PaymentOk" name="Yes" sourceRef="Gateway_PaymentSplit" targetRef="Gateway_PaymentMerge" />
+      <bpmn:sequenceFlow id="SubFlow_PaymentFailed" name="No (NEMKONTO_ERR)" sourceRef="Gateway_PaymentSplit" targetRef="Task_HandlePaymentFailure" />
       <bpmn:sequenceFlow id="SubFlow_ManualToPaymentMerge" sourceRef="Task_HandlePaymentFailure" targetRef="Gateway_PaymentMerge" />
-      <bpmn:sequenceFlow id="SubFlow_PaymentMergeToEligibleMerge" sourceRef="Gateway_PaymentMerge" targetRef="Gateway_EligibleMerge" />
+      <bpmn:sequenceFlow id="SubFlow_PaymentToEligibleMerge" sourceRef="Gateway_PaymentMerge" targetRef="Gateway_EligibleMerge" />
       <bpmn:sequenceFlow id="SubFlow_ToNotify" sourceRef="Gateway_EligibleMerge" targetRef="Task_NotifyCommuter" />
       <bpmn:sequenceFlow id="SubFlow_ToSubEnd" sourceRef="Task_NotifyCommuter" targetRef="SubEnd_Commuter" />
     </bpmn:subProcess>
 
-    <!-- Bi-Directional PAIS -> CEP Batch Summary (Lane 1) -->
-    <bpmn:sendTask id="Task_EmitCEPEvents" name="Log outcome &amp; emit CEP batch summary">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="emit-cep-events" />
-      </bpmn:extensionElements>
+    <!-- Bi-Directional PAIS -> CEP Return Path (Lane 1) -->
+    <bpmn:sendTask id="Task_EmitCEPEvents" name="Log outcome &amp; emit CEP events">
       <bpmn:incoming>Flow_SubToEmitCEP</bpmn:incoming>
       <bpmn:outgoing>Flow_EmitToMerge</bpmn:outgoing>
       <bpmn:dataOutputAssociation id="DataAssoc_EmitToLedger">
@@ -281,30 +227,24 @@
       </bpmn:dataOutputAssociation>
     </bpmn:sendTask>
 
-    <!-- Main Process Exclusive Merge Gateway -->
-    <bpmn:exclusiveGateway id="Gateway_PunctualityMerge" gatewayDirection="Converging">
+    <bpmn:exclusiveGateway id="Gateway_PunctualityMerge">
       <bpmn:incoming>Flow_EmitToMerge</bpmn:incoming>
       <bpmn:incoming>Flow_ArchiveToMerge</bpmn:incoming>
       <bpmn:outgoing>Flow_MergeToEnd</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <!-- Single Main Process End Event -->
     <bpmn:endEvent id="EndEvent_BatchComplete" name="Monthly evaluation completed">
       <bpmn:incoming>Flow_MergeToEnd</bpmn:incoming>
     </bpmn:endEvent>
 
-    <!-- Main Process Sequence Flows (FEEL conditions) -->
-    <bpmn:sequenceFlow id="Flow_MonthlyToStartMerge" sourceRef="StartEvent_Monthly" targetRef="Gateway_StartMerge" />
-    <bpmn:sequenceFlow id="Flow_OnDemandToStartMerge" sourceRef="StartEvent_OnDemand" targetRef="Gateway_StartMerge" />
-    <bpmn:sequenceFlow id="Flow_ToCollect" sourceRef="Gateway_StartMerge" targetRef="Task_CollectDailyReports" />
+    <!-- Main Process Sequence Flows -->
+    <bpmn:sequenceFlow id="Flow_TelemetryToIngest" sourceRef="Start_TelemetryStream" targetRef="Task_IngestTelemetry" />
+    <bpmn:sequenceFlow id="Flow_IngestToEnd" sourceRef="Task_IngestTelemetry" targetRef="End_DailyReportStored" />
+    <bpmn:sequenceFlow id="Flow_ToCollect" sourceRef="StartEvent_Monthly" targetRef="Task_CollectDailyReports" />
     <bpmn:sequenceFlow id="Flow_ToCalculatePunctuality" sourceRef="Task_CollectDailyReports" targetRef="Task_CalculatePunctuality" />
     <bpmn:sequenceFlow id="Flow_ToGatewayTarget" sourceRef="Task_CalculatePunctuality" targetRef="Gateway_PunctualityCheck" />
-    <bpmn:sequenceFlow id="Flow_BelowTarget" name="Yes (&lt; 92.4%)" sourceRef="Gateway_PunctualityCheck" targetRef="Task_RetrieveCommuters">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=punctuality &lt; targetPunctuality</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_TargetMet" name="No (&gt;= 92.4%)" sourceRef="Gateway_PunctualityCheck" targetRef="Task_ArchivePunctuality">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=punctuality &gt;= targetPunctuality</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_BelowTarget" name="Yes (&lt; 92.4%)" sourceRef="Gateway_PunctualityCheck" targetRef="Task_RetrieveCommuters" />
+    <bpmn:sequenceFlow id="Flow_TargetMet" name="No (>= 92.4%)" sourceRef="Gateway_PunctualityCheck" targetRef="Task_ArchivePunctuality" />
     <bpmn:sequenceFlow id="Flow_ArchiveToMerge" sourceRef="Task_ArchivePunctuality" targetRef="Gateway_PunctualityMerge" />
     <bpmn:sequenceFlow id="Flow_CommutersToSub" sourceRef="Task_RetrieveCommuters" targetRef="SubProcess_CommuterEvaluation" />
     <bpmn:sequenceFlow id="Flow_SubToEmitCEP" sourceRef="SubProcess_CommuterEvaluation" targetRef="Task_EmitCEPEvents" />
@@ -312,10 +252,11 @@
     <bpmn:sequenceFlow id="Flow_MergeToEnd" sourceRef="Gateway_PunctualityMerge" targetRef="EndEvent_BatchComplete" />
   </bpmn:process>
 
-  <!-- Visual Diagram Layout (Collaboration + 3 Lanes + Data Stores + Message Flows) -->
-  <bpmndi:BPMNDiagram id="BPMNDiagram_Process6_SESE_C8">
-    <bpmndi:BPMNPlane id="BPMNPlane_Process6_SESE_C8" bpmnElement="Collaboration_DSB_CommuterGuarantee">
+  <!-- Visual Diagram Layout -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process6_Analytical">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process6_Analytical" bpmnElement="Collaboration_DSB_CommuterGuarantee">
 
+      <!-- External Black-Box Pools -->
       <bpmndi:BPMNShape id="Participant_TelemetryProvider_di" bpmnElement="Participant_TelemetryProvider" isHorizontal="true">
         <dc:Bounds x="120" y="40" width="2280" height="70" />
       </bpmndi:BPMNShape>
@@ -344,11 +285,11 @@
         <dc:Bounds x="1620" y="990" width="780" height="70" />
       </bpmndi:BPMNShape>
 
-      <!-- Data Stores & Objects -->
+      <!-- Data Stores &amp; Objects -->
       <bpmndi:BPMNShape id="DataStore_PunctualityArchive_di" bpmnElement="DataStore_PunctualityArchive">
-        <dc:Bounds x="450" y="225" width="50" height="50" />
+        <dc:Bounds x="490" y="225" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="432" y="185" width="86" height="27" />
+          <dc:Bounds x="472" y="185" width="86" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
 
@@ -388,6 +329,24 @@
       </bpmndi:BPMNShape>
 
       <!-- Lane 1 Elements -->
+      <bpmndi:BPMNShape id="Start_TelemetryStream_di" bpmnElement="Start_TelemetryStream">
+        <dc:Bounds x="200" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="176" y="275" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_IngestTelemetry_di" bpmnElement="Task_IngestTelemetry">
+        <dc:Bounds x="280" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="End_DailyReportStored_di" bpmnElement="End_DailyReportStored">
+        <dc:Bounds x="415" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="404" y="275" width="58" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
       <bpmndi:BPMNShape id="Task_CollectDailyReports_di" bpmnElement="Task_CollectDailyReports">
         <dc:Bounds x="580" y="210" width="100" height="80" />
       </bpmndi:BPMNShape>
@@ -398,21 +357,10 @@
 
       <!-- Lane 2 Elements -->
       <bpmndi:BPMNShape id="StartEvent_Monthly_di" bpmnElement="StartEvent_Monthly">
-        <dc:Bounds x="200" y="432" width="36" height="36" />
+        <dc:Bounds x="200" y="482" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="174" y="475" width="89" height="27" />
+          <dc:Bounds x="174" y="525" width="89" height="27" />
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-
-      <bpmndi:BPMNShape id="StartEvent_OnDemand_di" bpmnElement="StartEvent_OnDemand">
-        <dc:Bounds x="200" y="542" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="174" y="585" width="89" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-
-      <bpmndi:BPMNShape id="Gateway_StartMerge_di" bpmnElement="Gateway_StartMerge" isMarkerVisible="true">
-        <dc:Bounds x="305" y="475" width="50" height="50" />
       </bpmndi:BPMNShape>
 
       <bpmndi:BPMNShape id="Task_CalculatePunctuality_di" bpmnElement="Task_CalculatePunctuality">
@@ -507,20 +455,18 @@
       </bpmndi:BPMNShape>
 
       <!-- Sequence Edges (Main) -->
-      <bpmndi:BPMNEdge id="Flow_MonthlyToStartMerge_di" bpmnElement="Flow_MonthlyToStartMerge">
-        <di:waypoint x="236" y="450" />
-        <di:waypoint x="330" y="450" />
-        <di:waypoint x="330" y="475" />
+      <bpmndi:BPMNEdge id="Flow_TelemetryToIngest_di" bpmnElement="Flow_TelemetryToIngest">
+        <di:waypoint x="236" y="250" />
+        <di:waypoint x="280" y="250" />
       </bpmndi:BPMNEdge>
 
-      <bpmndi:BPMNEdge id="Flow_OnDemandToStartMerge_di" bpmnElement="Flow_OnDemandToStartMerge">
-        <di:waypoint x="236" y="560" />
-        <di:waypoint x="330" y="560" />
-        <di:waypoint x="330" y="525" />
+      <bpmndi:BPMNEdge id="Flow_IngestToEnd_di" bpmnElement="Flow_IngestToEnd">
+        <di:waypoint x="380" y="250" />
+        <di:waypoint x="415" y="250" />
       </bpmndi:BPMNEdge>
 
       <bpmndi:BPMNEdge id="Flow_ToCollect_di" bpmnElement="Flow_ToCollect">
-        <di:waypoint x="355" y="500" />
+        <di:waypoint x="236" y="500" />
         <di:waypoint x="550" y="500" />
         <di:waypoint x="550" y="250" />
         <di:waypoint x="580" y="250" />
@@ -647,7 +593,7 @@
         <di:waypoint x="1790" y="525" />
       </bpmndi:BPMNEdge>
 
-      <bpmndi:BPMNEdge id="SubFlow_PaymentMergeToEligibleMerge_di" bpmnElement="SubFlow_PaymentMergeToEligibleMerge">
+      <bpmndi:BPMNEdge id="SubFlow_PaymentToEligibleMerge_di" bpmnElement="SubFlow_PaymentToEligibleMerge">
         <di:waypoint x="1815" y="500" />
         <di:waypoint x="1835" y="500" />
       </bpmndi:BPMNEdge>
@@ -663,8 +609,15 @@
       </bpmndi:BPMNEdge>
 
       <!-- Data Associations -->
+      <bpmndi:BPMNEdge id="DataAssoc_WritePunctuality_di" bpmnElement="DataAssoc_WritePunctuality">
+        <di:waypoint x="330" y="290" />
+        <di:waypoint x="330" y="330" />
+        <di:waypoint x="515" y="330" />
+        <di:waypoint x="515" y="275" />
+      </bpmndi:BPMNEdge>
+
       <bpmndi:BPMNEdge id="DataAssoc_ReadPunctuality_di" bpmnElement="DataAssoc_ReadPunctuality">
-        <di:waypoint x="500" y="250" />
+        <di:waypoint x="540" y="250" />
         <di:waypoint x="580" y="250" />
       </bpmndi:BPMNEdge>
 
@@ -705,28 +658,12 @@
         <di:waypoint x="785" y="660" />
       </bpmndi:BPMNEdge>
 
-      <!-- Message Flows -->
-      <bpmndi:BPMNEdge id="MsgFlow_CEPTrigger_di" bpmnElement="MsgFlow_CEPTrigger">
+      <!-- Message Flow Edges -->
+      <bpmndi:BPMNEdge id="MsgFlow_TelemetryIn_di" bpmnElement="MsgFlow_TelemetryIn">
         <di:waypoint x="218" y="110" />
-        <di:waypoint x="218" y="542" />
+        <di:waypoint x="218" y="232" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="226" y="126" width="88" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-
-      <bpmndi:BPMNEdge id="MsgFlow_CollectStats_di" bpmnElement="MsgFlow_CollectStats">
-        <di:waypoint x="630" y="110" />
-        <di:waypoint x="630" y="210" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="638" y="126" width="88" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-
-      <bpmndi:BPMNEdge id="MsgFlow_CEPEventsOut_di" bpmnElement="MsgFlow_CEPEventsOut">
-        <di:waypoint x="2130" y="210" />
-        <di:waypoint x="2130" y="110" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2138" y="126" width="88" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
 

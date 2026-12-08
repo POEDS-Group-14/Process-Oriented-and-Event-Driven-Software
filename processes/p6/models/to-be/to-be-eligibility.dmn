@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+             id="Definitions_CheckEligibility_ToBe"
+             name="TO-BE: Check Commuter Eligibility"
+             namespace="http://camunda.org/schema/1.0/dmn"
+             exporter="Camunda Modeler"
+             exporterVersion="5.20.0"
+             modeler:executionPlatform="Camunda Cloud"
+             modeler:executionPlatformVersion="8.8.0">
+  <decision id="Decision_CheckEligibility_ToBe" name="TO-BE: Check Commuter Eligibility (DSB Rules + Reason)">
+    <decisionTable id="DecisionTable_Eligibility_ToBe" hitPolicy="FIRST">
+      <input id="Input_PreRegistered_ToBe" label="Pre-registered before expiry?">
+        <inputExpression id="InputExpr_PreRegistered_ToBe" typeRef="boolean">
+          <text>commuter.preRegistered</text>
+        </inputExpression>
+      </input>
+      <input id="Input_CardType_ToBe" label="Card Type">
+        <inputExpression id="InputExpr_CardType_ToBe" typeRef="string">
+          <text>commuter.cardType</text>
+        </inputExpression>
+      </input>
+      <input id="Input_ValidDays_ToBe" label="Card Validity Duration (Days)">
+        <inputExpression id="InputExpr_ValidDays_ToBe" typeRef="number">
+          <text>commuter.validDaysInPeriod</text>
+        </inputExpression>
+      </input>
+      <input id="Input_RouteMatches_ToBe" label="Pass Covers Evaluated Corridor?">
+        <inputExpression id="InputExpr_RouteMatches_ToBe" typeRef="boolean">
+          <text>list contains(commuter.coveredRoutes, routeId)</text>
+        </inputExpression>
+      </input>
+      <input id="Input_PeriodMatches_ToBe" label="Pass Active in Evaluated Month?">
+        <inputExpression id="InputExpr_PeriodMatches_ToBe" typeRef="boolean">
+          <text>commuter.validPeriod = period</text>
+        </inputExpression>
+      </input>
+
+      <output id="Output_IsEligible_ToBe" label="Is Eligible" name="isEligible" typeRef="boolean" />
+      <output id="Output_Reason_ToBe" label="Eligibility Reason" name="eligibilityReason" typeRef="string" />
+
+      <rule id="Rule_NotPreRegistered">
+        <description>Knock-out 1: Commuter did not pre-register pass before expiry</description>
+        <inputEntry id="E1_1"><text>false</text></inputEntry>
+        <inputEntry id="E1_2"><text></text></inputEntry>
+        <inputEntry id="E1_3"><text></text></inputEntry>
+        <inputEntry id="E1_4"><text></text></inputEntry>
+        <inputEntry id="E1_5"><text></text></inputEntry>
+        <outputEntry id="O1_1"><text>false</text></outputEntry>
+        <outputEntry id="O1_2"><text>"NOT_PRE_REGISTERED"</text></outputEntry>
+      </rule>
+
+      <rule id="Rule_ExcludedPendler20">
+        <description>Knock-out 2: Flexible Pendler20 pass is explicitly excluded from DSB Pendler Rejsetidsgaranti</description>
+        <inputEntry id="E2_1"><text>true</text></inputEntry>
+        <inputEntry id="E2_2"><text>"Pendler20"</text></inputEntry>
+        <inputEntry id="E2_3"><text></text></inputEntry>
+        <inputEntry id="E2_4"><text></text></inputEntry>
+        <inputEntry id="E2_5"><text></text></inputEntry>
+        <outputEntry id="O2_1"><text>false</text></outputEntry>
+        <outputEntry id="O2_2"><text>"EXCLUDED_CARD_PENDLER20"</text></outputEntry>
+      </rule>
+
+      <rule id="Rule_InvalidCardType">
+        <description>Knock-out 3: Card type is not one of the 5 qualifying DSB commuter passes</description>
+        <inputEntry id="E3_1"><text>true</text></inputEntry>
+        <inputEntry id="E3_2"><text>not("Pendlerkort", "Rejsekort Pendlerkort", "Pendler Kombi", "Ungdomskort", "Erhvervskort")</text></inputEntry>
+        <inputEntry id="E3_3"><text></text></inputEntry>
+        <inputEntry id="E3_4"><text></text></inputEntry>
+        <inputEntry id="E3_5"><text></text></inputEntry>
+        <outputEntry id="O3_1"><text>false</text></outputEntry>
+        <outputEntry id="O3_2"><text>"INVALID_CARD_TYPE"</text></outputEntry>
+      </rule>
+
+      <rule id="Rule_Under30Days">
+        <description>Knock-out 4: Cards valid for under 30 days receive 0 DKK under DSB rules</description>
+        <inputEntry id="E4_1"><text>true</text></inputEntry>
+        <inputEntry id="E4_2"><text></text></inputEntry>
+        <inputEntry id="E4_3"><text>&lt; 30</text></inputEntry>
+        <inputEntry id="E4_4"><text></text></inputEntry>
+        <inputEntry id="E4_5"><text></text></inputEntry>
+        <outputEntry id="O4_1"><text>false</text></outputEntry>
+        <outputEntry id="O4_2"><text>"UNDER_30_DAYS_VALIDITY"</text></outputEntry>
+      </rule>
+
+      <rule id="Rule_RouteMismatch">
+        <description>Knock-out 5: Pass does not cover the evaluated S-Train measurement corridor</description>
+        <inputEntry id="E5_1"><text>true</text></inputEntry>
+        <inputEntry id="E5_2"><text></text></inputEntry>
+        <inputEntry id="E5_3"><text>&gt;= 30</text></inputEntry>
+        <inputEntry id="E5_4"><text>false</text></inputEntry>
+        <inputEntry id="E5_5"><text></text></inputEntry>
+        <outputEntry id="O5_1"><text>false</text></outputEntry>
+        <outputEntry id="O5_2"><text>"ROUTE_MISMATCH"</text></outputEntry>
+      </rule>
+
+      <rule id="Rule_PeriodMismatch">
+        <description>Knock-out 6: Pass validity period does not match the evaluated month</description>
+        <inputEntry id="E6_1"><text>true</text></inputEntry>
+        <inputEntry id="E6_2"><text></text></inputEntry>
+        <inputEntry id="E6_3"><text>&gt;= 30</text></inputEntry>
+        <inputEntry id="E6_4"><text>true</text></inputEntry>
+        <inputEntry id="E6_5"><text>false</text></inputEntry>
+        <outputEntry id="O6_1"><text>false</text></outputEntry>
+        <outputEntry id="O6_2"><text>"PERIOD_MISMATCH"</text></outputEntry>
+      </rule>
+
+      <rule id="Rule_Eligible_ToBe">
+        <description>Eligible: pre-registered qualifying DSB pass (&gt;= 30 days) covering corridor and month</description>
+        <inputEntry id="E7_1"><text>true</text></inputEntry>
+        <inputEntry id="E7_2"><text>"Pendlerkort", "Rejsekort Pendlerkort", "Pendler Kombi", "Ungdomskort", "Erhvervskort"</text></inputEntry>
+        <inputEntry id="E7_3"><text>&gt;= 30</text></inputEntry>
+        <inputEntry id="E7_4"><text>true</text></inputEntry>
+        <inputEntry id="E7_5"><text>true</text></inputEntry>
+        <outputEntry id="O7_1"><text>true</text></outputEntry>
+        <outputEntry id="O7_2"><text>"ELIGIBLE"</text></outputEntry>
+      </rule>
+
+      <rule id="Rule_Fallback_ToBe">
+        <description>Fallback: any incomplete or malformed record is ineligible</description>
+        <inputEntry id="E8_1"><text></text></inputEntry>
+        <inputEntry id="E8_2"><text></text></inputEntry>
+        <inputEntry id="E8_3"><text></text></inputEntry>
+        <inputEntry id="E8_4"><text></text></inputEntry>
+        <inputEntry id="E8_5"><text></text></inputEntry>
+        <outputEntry id="O8_1"><text>false</text></outputEntry>
+        <outputEntry id="O8_2"><text>"INELIGIBLE_OTHER"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape dmnElementRef="Decision_CheckEligibility_ToBe">
+        <dc:Bounds height="80" width="240" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

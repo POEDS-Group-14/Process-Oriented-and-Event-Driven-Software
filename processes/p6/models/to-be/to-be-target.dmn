@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+             id="Definitions_GetPunctualityTarget_ToBe"
+             name="TO-BE: Punctuality Target by Corridor"
+             namespace="http://camunda.org/schema/1.0/dmn"
+             exporter="Camunda Modeler"
+             exporterVersion="5.20.0"
+             modeler:executionPlatform="Camunda Cloud"
+             modeler:executionPlatformVersion="8.8.0">
+  <decision id="Decision_GetPunctualityTarget_ToBe" name="TO-BE: Get Corridor Punctuality Target">
+    <decisionTable id="DecisionTable_PunctualityTarget_ToBe" hitPolicy="FIRST">
+      <input id="Input_RouteId_Target" label="Official Measurement Corridor (Målestrækning)">
+        <inputExpression id="InputExpr_RouteId_Target" typeRef="string">
+          <text>routeId</text>
+        </inputExpression>
+      </input>
+      <output id="Output_TargetPunctuality" label="Punctuality Target (%)" name="targetPunctuality" typeRef="number" />
+      <rule id="Rule_STrain_Official_Corridors">
+        <description>DSB official 8 S-tog målestrækninger: 92.4% customer punctuality guarantee threshold</description>
+        <inputEntry id="Entry_Route_STrain">
+          <text>"Valby – Høje Taastrup", "Svanemøllen – Farum", "Valby – Frederikssund", "Hellerup – Hillerød", "Dybbølsbro – Køge", "Valby – Nørreport – Hellerup", "Hellerup – Klampenborg", "Hellerup – Flintholm – København Syd"</text>
+        </inputEntry>
+        <outputEntry id="Entry_Target_STrain">
+          <text>92.4</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_Default_STrain">
+        <description>Default S-Train corridor threshold (92.4%)</description>
+        <inputEntry id="Entry_Route_Default">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="Entry_Target_Default">
+          <text>92.4</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape dmnElementRef="Decision_GetPunctualityTarget_ToBe">
+        <dc:Bounds height="80" width="220" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  id="Definitions_AsIs_ProcessDoctor"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_AsIs_ProcessDoctor" name="AS-IS: DSB S-Train Commuter Guarantee (Process DoCtoR)" isExecutable="false">
+    <bpmn:startEvent id="Start_AsIs" name="EvaluationStarted">
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="T_Collect" name="DailyReportsCollected">
+      <bpmn:incoming>F1</bpmn:incoming>
+      <bpmn:outgoing>F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_TargetSplit" name="Punctuality below target?">
+      <bpmn:incoming>F2</bpmn:incoming>
+      <bpmn:outgoing>F3_Met</bpmn:outgoing>
+      <bpmn:outgoing>F3_Miss</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_Archive" name="PunctualityArchived">
+      <bpmn:incoming>F3_Met</bpmn:incoming>
+      <bpmn:outgoing>F4_Met</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Retrieve" name="CommutersRetrieved">
+      <bpmn:incoming>F3_Miss</bpmn:incoming>
+      <bpmn:outgoing>F4_Miss</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_EligSplit" name="Eligible?">
+      <bpmn:incoming>F4_Miss</bpmn:incoming>
+      <bpmn:outgoing>F5_Yes</bpmn:outgoing>
+      <bpmn:outgoing>F5_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_PaySplit" name="NemKonto payout succeeded?">
+      <bpmn:incoming>F5_Yes</bpmn:incoming>
+      <bpmn:outgoing>F6_Ok</bpmn:outgoing>
+      <bpmn:outgoing>F6_Fail</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_PayOk" name="PayoutProcessed">
+      <bpmn:incoming>F6_Ok</bpmn:incoming>
+      <bpmn:outgoing>F7_Ok</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_PayFail" name="PaymentFailed">
+      <bpmn:incoming>F6_Fail</bpmn:incoming>
+      <bpmn:outgoing>F7_Fail1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_HandleFail" name="PaymentFailureHandled">
+      <bpmn:incoming>F7_Fail1</bpmn:incoming>
+      <bpmn:outgoing>F7_Fail2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_PayMerge">
+      <bpmn:incoming>F7_Ok</bpmn:incoming>
+      <bpmn:incoming>F7_Fail2</bpmn:incoming>
+      <bpmn:outgoing>F8_Pay</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_EligMerge">
+      <bpmn:incoming>F8_Pay</bpmn:incoming>
+      <bpmn:incoming>F5_No</bpmn:incoming>
+      <bpmn:outgoing>F9_Notify</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_Notify" name="CommuterNotified">
+      <bpmn:incoming>F9_Notify</bpmn:incoming>
+      <bpmn:outgoing>F10_Emit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Emit" name="MonthlyBatchEvaluated">
+      <bpmn:incoming>F10_Emit</bpmn:incoming>
+      <bpmn:outgoing>F11_Miss</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_TargetMerge">
+      <bpmn:incoming>F4_Met</bpmn:incoming>
+      <bpmn:incoming>F11_Miss</bpmn:incoming>
+      <bpmn:outgoing>F12_End</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_AsIs" name="EvaluationCompleted">
+      <bpmn:incoming>F12_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_AsIs" targetRef="T_Collect" />
+    <bpmn:sequenceFlow id="F2" sourceRef="T_Collect" targetRef="GW_TargetSplit" />
+    <bpmn:sequenceFlow id="F3_Met" sourceRef="GW_TargetSplit" targetRef="T_Archive" />
+    <bpmn:sequenceFlow id="F3_Miss" sourceRef="GW_TargetSplit" targetRef="T_Retrieve" />
+    <bpmn:sequenceFlow id="F4_Met" sourceRef="T_Archive" targetRef="GW_TargetMerge" />
+    <bpmn:sequenceFlow id="F4_Miss" sourceRef="T_Retrieve" targetRef="GW_EligSplit" />
+    <bpmn:sequenceFlow id="F5_Yes" sourceRef="GW_EligSplit" targetRef="GW_PaySplit" />
+    <bpmn:sequenceFlow id="F5_No" sourceRef="GW_EligSplit" targetRef="GW_EligMerge" />
+    <bpmn:sequenceFlow id="F6_Ok" sourceRef="GW_PaySplit" targetRef="T_PayOk" />
+    <bpmn:sequenceFlow id="F6_Fail" sourceRef="GW_PaySplit" targetRef="T_PayFail" />
+    <bpmn:sequenceFlow id="F7_Ok" sourceRef="T_PayOk" targetRef="GW_PayMerge" />
+    <bpmn:sequenceFlow id="F7_Fail1" sourceRef="T_PayFail" targetRef="T_HandleFail" />
+    <bpmn:sequenceFlow id="F7_Fail2" sourceRef="T_HandleFail" targetRef="GW_PayMerge" />
+    <bpmn:sequenceFlow id="F8_Pay" sourceRef="GW_PayMerge" targetRef="GW_EligMerge" />
+    <bpmn:sequenceFlow id="F9_Notify" sourceRef="GW_EligMerge" targetRef="T_Notify" />
+    <bpmn:sequenceFlow id="F10_Emit" sourceRef="T_Notify" targetRef="T_Emit" />
+    <bpmn:sequenceFlow id="F11_Miss" sourceRef="T_Emit" targetRef="GW_TargetMerge" />
+    <bpmn:sequenceFlow id="F12_End" sourceRef="GW_TargetMerge" targetRef="End_AsIs" />
+  </bpmn:process>
+</bpmn:definitions>

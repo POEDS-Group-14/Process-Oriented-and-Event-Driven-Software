@@ -1,0 +1,181 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dcrgraph title="DSB S-Train Commuter Guarantee (TO-BE) - Compliance Rules" dataTypesStatus="hide" filterLevel="-1" insightFilter="false" zoomLevel="-1" formGroupStyle="Normal" formLayoutStyle="Horizontal" graphBG="#f1f6fe" graphType="0" exercise="false" version="1.1">
+  <specification>
+    <resources>
+      <events>
+        <event id="A0">
+          <precondition message="" />
+          <custom>
+            <visualization><location xLoc="40" yLoc="180" /><size width="140" height="100" /></visualization>
+            <roles><role>Camunda Zeebe</role></roles>
+            <groups><group /></groups><phases><phase /></phases>
+            <eventType /><eventTypeData /><eventDescription>Monthly evaluation triggered for corridor</eventDescription><purpose /><guide />
+            <eventScope>private</eventScope><insight use="false" /><level>1</level><sequence>1</sequence><costs>0</costs><eventData /><interfaces />
+          </custom>
+        </event>
+        <event id="A1">
+          <precondition message="" />
+          <custom>
+            <visualization><location xLoc="220" yLoc="180" /><size width="140" height="100" /></visualization>
+            <roles><role>Siddhi CEP</role></roles>
+            <groups><group /></groups><phases><phase /></phases>
+            <eventType /><eventTypeData /><eventDescription>Corridor punctuality telemetry collected</eventDescription><purpose /><guide />
+            <eventScope>private</eventScope><insight use="false" /><level>1</level><sequence>2</sequence><costs>0</costs><eventData /><interfaces />
+          </custom>
+        </event>
+        <event id="A2">
+          <precondition message="" />
+          <custom>
+            <visualization><location xLoc="420" yLoc="60" /><size width="140" height="100" /></visualization>
+            <roles><role>Audit Archive</role></roles>
+            <groups><group /></groups><phases><phase /></phases>
+            <eventType /><eventTypeData /><eventDescription>Target met (&gt;= 92.4%): archived with 0 DKK owed</eventDescription><purpose /><guide />
+            <eventScope>private</eventScope><insight use="false" /><level>1</level><sequence>3</sequence><costs>0</costs><eventData /><interfaces />
+          </custom>
+        </event>
+        <event id="A3">
+          <precondition message="" />
+          <custom>
+            <visualization><location xLoc="420" yLoc="280" /><size width="140" height="100" /></visualization>
+            <roles><role>Commuter CRM</role></roles>
+            <groups><group /></groups><phases><phase /></phases>
+            <eventType /><eventTypeData /><eventDescription>Target missed (&lt; 92.4%): registered commuters fetched</eventDescription><purpose /><guide />
+            <eventScope>private</eventScope><insight use="false" /><level>1</level><sequence>4</sequence><costs>0</costs><eventData /><interfaces />
+          </custom>
+        </event>
+        <event id="A4">
+          <precondition message="" />
+          <custom>
+            <visualization><location xLoc="620" yLoc="280" /><size width="140" height="100" /></visualization>
+            <roles><role>Pre-check Worker</role></roles>
+            <groups><group /></groups><phases><phase /></phases>
+            <eventType /><eventTypeData /><eventDescription>Idempotency and NemKonto readiness verified before banking call</eventDescription><purpose /><guide />
+            <eventScope>private</eventScope><insight use="false" /><level>1</level><sequence>5</sequence><costs>0</costs><eventData /><interfaces />
+          </custom>
+        </event>
+        <event id="A5">
+          <precondition message="" />
+          <custom>
+            <visualization><location xLoc="820" yLoc="180" /><size width="140" height="100" /></visualization>
+            <roles><role>NemKonto</role></roles>
+            <groups><group /></groups><phases><phase /></phases>
+            <eventType /><eventTypeData /><eventDescription>Automatic NemKonto compensation transfer completed</eventDescription><purpose /><guide />
+            <eventScope>private</eventScope><insight use="false" /><level>1</level><sequence>6</sequence><costs>0</costs><eventData /><interfaces />
+          </custom>
+        </event>
+        <event id="A6">
+          <precondition message="" />
+          <custom>
+            <visualization><location xLoc="820" yLoc="340" /><size width="140" height="100" /></visualization>
+            <roles><role>Back-Office Queue</role></roles>
+            <groups><group /></groups><phases><phase /></phases>
+            <eventType /><eventTypeData /><eventDescription>Missing NemKonto queued asynchronously without blocking batch</eventDescription><purpose /><guide />
+            <eventScope>private</eventScope><insight use="false" /><level>1</level><sequence>7</sequence><costs>0</costs><eventData /><interfaces />
+          </custom>
+        </event>
+        <event id="A7">
+          <precondition message="" />
+          <custom>
+            <visualization><location xLoc="1020" yLoc="280" /><size width="140" height="100" /></visualization>
+            <roles><role>Notification Service</role></roles>
+            <groups><group /></groups><phases><phase /></phases>
+            <eventType /><eventTypeData /><eventDescription>Commuter notified with transparent breakdown and eligibility reason</eventDescription><purpose /><guide />
+            <eventScope>private</eventScope><insight use="false" /><level>1</level><sequence>8</sequence><costs>0</costs><eventData /><interfaces />
+          </custom>
+        </event>
+        <event id="A8">
+          <precondition message="" />
+          <custom>
+            <visualization><location xLoc="1220" yLoc="280" /><size width="140" height="100" /></visualization>
+            <roles><role>Siddhi CEP</role></roles>
+            <groups><group /></groups><phases><phase /></phases>
+            <eventType /><eventTypeData /><eventDescription>Monthly batch summary emitted back to CEP and audit ledger</eventDescription><purpose /><guide />
+            <eventScope>private</eventScope><insight use="false" /><level>1</level><sequence>9</sequence><costs>0</costs><eventData /><interfaces />
+          </custom>
+        </event>
+      </events>
+      <subProcesses />
+      <distribution><externalEvents /></distribution>
+      <labels>
+        <label id="EvaluationStarted" />
+        <label id="DailyReportsCollected" />
+        <label id="PunctualityArchived" />
+        <label id="CommutersRetrieved" />
+        <label id="PayoutPrechecked" />
+        <label id="PayoutProcessed" />
+        <label id="PaymentExceptionEscalated" />
+        <label id="CommuterNotified" />
+        <label id="MonthlyBatchEvaluated" />
+      </labels>
+      <labelMappings>
+        <labelMapping eventId="A0" labelId="EvaluationStarted" />
+        <labelMapping eventId="A1" labelId="DailyReportsCollected" />
+        <labelMapping eventId="A2" labelId="PunctualityArchived" />
+        <labelMapping eventId="A3" labelId="CommutersRetrieved" />
+        <labelMapping eventId="A4" labelId="PayoutPrechecked" />
+        <labelMapping eventId="A5" labelId="PayoutProcessed" />
+        <labelMapping eventId="A6" labelId="PaymentExceptionEscalated" />
+        <labelMapping eventId="A7" labelId="CommuterNotified" />
+        <labelMapping eventId="A8" labelId="MonthlyBatchEvaluated" />
+      </labelMappings>
+      <expressions /><variables /><variableAccesses><writeAccesses /></variableAccesses>
+      <custom>
+        <keywords />
+        <roles>
+          <role description="">Camunda Zeebe</role>
+          <role description="">Siddhi CEP</role>
+          <role description="">Audit Archive</role>
+          <role description="">Commuter CRM</role>
+          <role description="">Pre-check Worker</role>
+          <role description="">NemKonto</role>
+          <role description="">Back-Office Queue</role>
+          <role description="">Notification Service</role>
+        </roles>
+        <groups /><phases /><eventTypes /><eventParameters />
+        <graphDetails>Compliance rules R1-R6 for Process 6 TO-BE (DSB S-Train Commuter Guarantee).</graphDetails>
+        <graphDocumentation />
+        <graphLanguage>en-US</graphLanguage>
+        <domain>process</domain>
+      </custom>
+    </resources>
+    <constraints>
+      <conditions>
+        <condition sourceId="A0" targetId="A1" filterLevel="1" description="R1 Telemetry collected only after monthly evaluation starts" time="" groups="" />
+        <condition sourceId="A1" targetId="A2" filterLevel="1" description="R2 Punctuality archived only after telemetry collection" time="" groups="" />
+        <condition sourceId="A1" targetId="A3" filterLevel="1" description="R2 Commuters retrieved only after telemetry collection" time="" groups="" />
+        <condition sourceId="A3" targetId="A4" filterLevel="1" description="R4 Pre-check runs only after commuter retrieval" time="" groups="" />
+        <condition sourceId="A4" targetId="A5" filterLevel="1" description="R4 NemKonto payout requires prior idempotency &amp; NemKonto pre-check" time="" groups="" />
+        <condition sourceId="A4" targetId="A6" filterLevel="1" description="R4 Exception escalation requires prior pre-check" time="" groups="" />
+        <condition sourceId="A3" targetId="A7" filterLevel="1" description="R5 Notifications sent only after commuter evaluation begins" time="" groups="" />
+        <condition sourceId="A7" targetId="A8" filterLevel="1" description="R6 Batch summary emitted only after commuters are notified" time="" groups="" />
+      </conditions>
+      <responses>
+        <response sourceId="A0" targetId="A1" filterLevel="1" description="R1 Every started evaluation must collect corridor telemetry" time="" groups="" />
+        <response sourceId="A3" targetId="A7" filterLevel="1" description="R5 Every below-target evaluation must notify commuters with transparent reasons" time="" groups="" />
+        <response sourceId="A3" targetId="A8" filterLevel="1" description="R6 Every below-target evaluation must emit a monthly batch summary" time="" groups="" />
+      </responses>
+      <coresponces />
+      <excludes>
+        <exclude sourceId="A2" targetId="A3" filterLevel="1" description="R3 Data minimization: commuter PII never loaded when target is met" time="" groups="" />
+        <exclude sourceId="A3" targetId="A2" filterLevel="1" description="R3 Mutual exclusion between target-met archive and below-target compensation" time="" groups="" />
+        <exclude sourceId="A2" targetId="A2" filterLevel="1" description="Archive at most once per evaluation" time="" groups="" />
+        <exclude sourceId="A8" targetId="A8" filterLevel="1" description="Emit batch summary at most once per evaluation" time="" groups="" />
+      </excludes>
+      <includes />
+      <milestones />
+      <updates />
+      <spawns />
+    </constraints>
+  </specification>
+  <runtime>
+    <marking>
+      <globalStore />
+      <executed />
+      <included>
+        <event id="A0" /><event id="A1" /><event id="A2" /><event id="A3" /><event id="A4" />
+        <event id="A5" /><event id="A6" /><event id="A7" /><event id="A8" />
+      </included>
+      <pendingResponses />
+    </marking>
+  </runtime>
+</dcrgraph>

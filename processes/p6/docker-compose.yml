@@ -4,18 +4,22 @@ services:
     container_name: communication
     ports:
       - "5001:5001"
+    environment:
+      MODELS_DIR: /models
+      DB_PATH: /data/dsb_p6.db
     volumes:
-      - ./bpmn:/bpmn
+      - ./models:/models
       - ./data:/data
     depends_on:
       - zeebe
       - siddhi
+
   siddhi:
     build: ./siddhi
     container_name: siddhi-runtime
     ports:
       - "7073:7073"
-      - "9390:9390"   # optional dashboard
+      - "9390:9390"
 
   logging-service:
     build: ./logging_service
@@ -73,5 +77,4 @@ services:
       CAMUNDA_SECURITY_AUTHORIZATIONS_ENABLED: "false"
       CAMUNDA_OPERATE_ZEEBE_GATEWAYADDRESS: zeebe:26500
       CAMUNDA_OPERATE_ELASTICSEARCH_URL: http://elasticsearch:9200
-      CAMUNDA_DATA_SECONDARY_STORAGE_ELASTICSEARCH_URL: http://elasticsearch:9200
-
+      CAMUNDA_DATA_SECONDARYSTORAGE_ELASTICSEARCH_URL: http://elasticsearch:9200

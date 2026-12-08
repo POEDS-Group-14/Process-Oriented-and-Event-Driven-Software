@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  id="Definitions_Exception_ToBe_C8"
+                  targetNamespace="http://bpmn.io/schema/bpmn"
+                  exporter="Camunda Modeler"
+                  exporterVersion="5.20.0"
+                  modeler:executionPlatform="Camunda Cloud"
+                  modeler:executionPlatformVersion="8.8.0">
+
+  <bpmn:process id="Process_HandlePaymentException_ToBe" name="TO-BE: Handle Payment Exception (Decoupled Back-Office)" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_ExceptionRaised" name="Payment exception queued">
+      <bpmn:outgoing>Flow_Exc_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:userTask id="Task_HandlePaymentFailure_ToBe" name="Verify NemKonto &amp; approve retry">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Exc_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Exc_2</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:serviceTask id="Task_RetryNemKontoPayout_ToBe" name="Execute NemKonto payout retry">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="to-be-retry-payout" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Exc_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Exc_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:sendTask id="Task_NotifyExceptionResolved_ToBe" name="Notify commuter of resolved payout">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="to-be-notify-resolved" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Exc_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Exc_4</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:endEvent id="EndEvent_ExceptionClosed" name="Payment exception resolved">
+      <bpmn:incoming>Flow_Exc_4</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Exc_1" sourceRef="StartEvent_ExceptionRaised" targetRef="Task_HandlePaymentFailure_ToBe" />
+    <bpmn:sequenceFlow id="Flow_Exc_2" sourceRef="Task_HandlePaymentFailure_ToBe" targetRef="Task_RetryNemKontoPayout_ToBe" />
+    <bpmn:sequenceFlow id="Flow_Exc_3" sourceRef="Task_RetryNemKontoPayout_ToBe" targetRef="Task_NotifyExceptionResolved_ToBe" />
+    <bpmn:sequenceFlow id="Flow_Exc_4" sourceRef="Task_NotifyExceptionResolved_ToBe" targetRef="EndEvent_ExceptionClosed" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Exc_ToBe">
+    <bpmndi:BPMNPlane id="BPMNPlane_Exc_ToBe" bpmnElement="Process_HandlePaymentException_ToBe">
+      <bpmndi:BPMNShape id="Exc_S_di" bpmnElement="StartEvent_ExceptionRaised"><dc:Bounds x="150" y="102" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Exc_U_di" bpmnElement="Task_HandlePaymentFailure_ToBe"><dc:Bounds x="240" y="80" width="140" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Exc_R_di" bpmnElement="Task_RetryNemKontoPayout_ToBe"><dc:Bounds x="430" y="80" width="140" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Exc_N_di" bpmnElement="Task_NotifyExceptionResolved_ToBe"><dc:Bounds x="620" y="80" width="140" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Exc_E_di" bpmnElement="EndEvent_ExceptionClosed"><dc:Bounds x="810" y="102" width="36" height="36" /></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Exc_F1" bpmnElement="Flow_Exc_1"><di:waypoint x="186" y="120" /><di:waypoint x="240" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Exc_F2" bpmnElement="Flow_Exc_2"><di:waypoint x="380" y="120" /><di:waypoint x="430" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Exc_F3" bpmnElement="Flow_Exc_3"><di:waypoint x="570" y="120" /><di:waypoint x="620" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Exc_F4" bpmnElement="Flow_Exc_4"><di:waypoint x="760" y="120" /><di:waypoint x="810" y="120" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
