@@ -1,6 +1,6 @@
 """HTTP bridge: CEP situations, claims and appeals in, Camunda instances out.
 
-Endpoints (JSON bodies, see docs/cep-interface.md):
+Endpoints (JSON bodies):
 
   POST /cep/delay     delay situation         -> starts tobe-assess-disruption (message DelayReported)
   POST /cep/weather   DMI warning / OWM observation situation (stored)

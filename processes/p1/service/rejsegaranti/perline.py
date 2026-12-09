@@ -8,7 +8,7 @@ dates observed, times the share of each date the bridge was receiving data. That
 situations: the recorder posts one whenever OpenWeatherMap has a new observation, every 10 to 20 minutes, so the
 time from one post to the next is time the recorder and bridge were both up. A gap of more than MAX_GAP counts
 as down from the end of the earlier post's validity. Only time from SINCE counts: before it the bridge ran on bus 150S alone, and
-other lines' delays were not reported (docs/process-log.md, section 11).
+other lines' delays were not reported.
 
 The 95% interval is Byar's approximation to the exact Poisson interval of the case count. A line with few
 journeys gets a wide interval, so one unlucky journey can give it the highest rate. Lines are therefore
