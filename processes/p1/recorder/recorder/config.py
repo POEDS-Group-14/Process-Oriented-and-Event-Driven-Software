@@ -69,7 +69,7 @@ class Config:
     # http://localhost:8006. Empty CEP_URL: send nothing.
     cep_url: str = field(default_factory=lambda: os.environ.get("CEP_URL", ""))
 
-    # Incident thresholds (Movia travel guarantee, see '1. Rejsegaranti claim.md')
+    # Incident thresholds (Movia travel guarantee)
     delay_threshold_min: float = field(default_factory=lambda: _f("DELAY_THRESHOLD_MIN", "20"))
     early_threshold_min: float = field(default_factory=lambda: _f("EARLY_THRESHOLD_MIN", "2"))
 
