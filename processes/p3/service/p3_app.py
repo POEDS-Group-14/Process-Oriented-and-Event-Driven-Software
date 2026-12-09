@@ -199,13 +199,36 @@ def create_app(backend, ev, cep_url=None, workdir="."):
                             f"<div class=btns>{''.join(btns) or '<i>nothing can happen now</i>'}</div>"
                             f"<p>Pending: {html.escape(', '.join(pend)) or 'none (the case can be finished)'}</p></section>")
         msg = request.args.get("msg")
-        return f"""<!doctype html><meta charset=utf-8><title>P3 cases</title>
-<style>body{{font:15px system-ui;margin:24px;max-width:900px}} section{{border:1px solid #ccc;border-radius:8px;padding:8px 16px;margin:12px 0}}
-.btns form{{display:inline-block;margin:4px}} button{{padding:6px 10px}} .sim{{color:#777;font-size:12px}} .msg{{background:#fde;padding:8px}}</style>
-<h1>P3: kontrolafgift disputes</h1>{f'<p class=msg>{html.escape(msg)}</p>' if msg else ''}
-<form method="post" action="/ui/run"><input name="fineId" placeholder="fine number, e.g. F123">
+        return f"""<!doctype html><html lang=en><meta charset=utf-8><title>P3 fine disputes</title>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<link rel=preconnect href="https://fonts.googleapis.com"><link rel=preconnect href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Poppins:wght@600;700&display=swap" rel=stylesheet>
+<style>
+:root{{--bg:#f9fbfc;--ink:#22313f;--navy:#3a5a78;--blue:#4f86b8;--sky:#a6cad8;--pale:#e2eef3;--line:#d5e2ea;--muted:#56697b}}
+*{{box-sizing:border-box}} html{{scrollbar-color:var(--sky) transparent}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "DM Sans","Segoe UI",system-ui,sans-serif;overflow-x:hidden}}
+body::before{{content:"";position:fixed;top:0;right:0;width:220px;height:220px;background:var(--sky);opacity:.55;clip-path:polygon(30% 0,100% 0,100% 70%);pointer-events:none}}
+::selection{{background:var(--sky);color:var(--ink)}} :focus-visible{{outline:2px solid var(--blue);outline-offset:2px}}
+main{{position:relative;max-width:920px;margin:0 auto;padding:40px 20px 64px}}
+h1,h2{{font-family:Poppins,"Segoe UI",system-ui,sans-serif;letter-spacing:-0.01em;margin:0}}
+h1{{font-size:1.9rem;font-weight:700;line-height:1.15}} h1 span{{color:var(--navy)}}
+h2{{font-size:1.1rem;font-weight:600;color:var(--navy)}}
+.sub{{color:var(--muted);margin:6px 0 24px}}
+section{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0}}
+.sim{{color:var(--muted);font-size:12px;margin:2px 0 10px}}
+.btns form{{display:inline-flex;gap:6px;margin:0 6px 6px 0}}
+input,select{{font:inherit;padding:7px 10px;border:1px solid var(--sky);border-radius:8px;background:#fff;color:var(--ink)}}
+button{{font:inherit;font-weight:600;padding:7px 12px;border:1px solid var(--sky);border-radius:8px;background:#fff;color:var(--navy);cursor:pointer}}
+button:hover{{border-color:var(--navy)}}
+.start{{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}} .start button{{background:var(--navy);border-color:var(--navy);color:#fff}}
+.start button:hover{{background:var(--ink)}}
+.msg{{background:var(--pale);border:1px solid var(--sky);border-radius:10px;padding:10px 14px}}
+.note{{color:var(--muted);font-size:13px}}
+</style><main>
+<h1>P3 <span>fine disputes</span></h1><p class=sub>Kontrolafgift complaints and appeals</p>{f'<p class=msg>{html.escape(msg)}</p>' if msg else ''}
+<form class=start method="post" action="/ui/run"><input name="fineId" placeholder="fine number, e.g. F123" aria-label="Fine number">
 <input type="hidden" name="activity" value="IssueFine"><button>Start a case (Issue fine)</button></form>
-{''.join(rows) or '<p>No cases yet.</p>'}<p class=sim>* = pending (has to happen before the case is finished)</p>"""
+{''.join(rows) or '<p class=note>No cases yet.</p>'}</main>"""
     return app
 
 
