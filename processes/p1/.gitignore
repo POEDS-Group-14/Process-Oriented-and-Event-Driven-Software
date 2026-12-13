@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .venv
 venv.nosync/
+
+# PNG renders: the SVG and PDF next to each model are the kept copies
+models/**/*.png

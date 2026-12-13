@@ -9,6 +9,7 @@ Writes to models/to-be/:
   handle-appeal.bpmn            executable, one instance per appeal
   passenger-journey.bpmn        the passenger's side; not executable
   collaboration-overview.bpmn   the four as collapsed pools, with the messages between them
+  to-be-combined.bpmn           the three executable processes stacked in one diagram; a picture only
 
 and, next to each executable model, a <name>.processdoctor.bpmn copy for processdoctor.compute.dtu.dk.
 processdoctor reads only the first <bpmn:process> of a file and only plain <bpmn:task> elements, so the
@@ -103,8 +104,8 @@ def lane_rows(p: Grid, lanes):
 
 # ---- Assess disruption -----------------------------------------------------------------------------
 
-def assess_disruption() -> Grid:
-    p = Grid(A.ASSESS_KEY, "Movia: assess disruption (once per delay)", True, top=60, rows=(0, 1))
+def assess_disruption(top: float = 60) -> Grid:
+    p = Grid(A.ASSESS_KEY, "Movia: assess disruption (once per delay)", True, top=top, rows=(0, 1))
     p.put("Start_Delay", "startEvent", A.DELAY_REPORTED, 0, body=message_start(A.DELAY_MESSAGE))
     p.put("Task_Collect", "serviceTask", A.COLLECT_DISRUPTION, 1, attrs=service(A.COLLECT_DISRUPTION))
     p.put("Task_Exclusion", "businessRuleTask", A.DECIDE_EXCLUSION, 2,
@@ -127,8 +128,8 @@ def assess_disruption() -> Grid:
 
 # ---- Decide claim and pay out ----------------------------------------------------------------------
 
-def decide_claim() -> Grid:
-    p = Grid(A.CLAIM_KEY, "Movia: decide claim and pay out (once per claim)", True, top=60, rows=(-1, 1))
+def decide_claim(top: float = 60) -> Grid:
+    p = Grid(A.CLAIM_KEY, "Movia: decide claim and pay out (once per claim)", True, top=top, rows=(-1, 1))
     p.put("Start_Claim", "startEvent", A.CLAIM_SUBMITTED, 0, body=message_start(A.CLAIM_MESSAGE))
     p.put("Task_Validity", "businessRuleTask", A.CHECK_VALIDITY, 1, attrs=VALID[0], body=VALID[1])
     p.put("Gateway_Valid", "exclusiveGateway", "Claim valid?", 2)
@@ -171,9 +172,9 @@ REVIEW_FORM = ('<bpmn:extensionElements><camunda:formData>'
                '</camunda:formData></bpmn:extensionElements>')
 
 
-def handle_appeal() -> Grid:
+def handle_appeal(top: float = 60) -> Grid:
     lanes = [("Lane_System", "Claims system", 0, 0), ("Lane_CaseWorker", "Case worker", 1, 1)]
-    p = Grid(A.APPEAL_KEY, "Movia: handle appeal (once per appeal)", True, top=60, rows=(0, 1))
+    p = Grid(A.APPEAL_KEY, "Movia: handle appeal (once per appeal)", True, top=top, rows=(0, 1))
     p.lanes = lane_rows(p, lanes)
     sys_, cw = "Lane_System", "Lane_CaseWorker"
     p.put("Start_Appeal", "startEvent", A.APPEAL_RECEIVED, 0, body=message_start(A.APPEAL_MESSAGE), lane=sys_)
@@ -284,6 +285,64 @@ def collaboration_overview():
     return pools, flows
 
 
+# ---- Combined: the three executable processes in one diagram ----------------------------------------------
+
+def prefixed(p: Grid, pre: str) -> Grid:
+    """Prefix every node, flow and lane id, so processes that share ids (Task_Refund, Task_PayOut) fit in one file."""
+    ids = {}
+    for f in p.flows:
+        ids[f.id] = f.id = pre + f.id
+    for n in p.nodes.values():
+        n.incoming = [ids[i] for i in n.incoming]
+        n.outgoing = [ids[o] for o in n.outgoing]
+        n.id = pre + n.id
+    p.nodes = {n.id: n for n in p.nodes.values()}
+    p.lane_of = {pre + k: pre + v for k, v in p.lane_of.items()}
+    p.lanes = [(pre + lid, name, y, h) for lid, name, y, h in p.lanes]
+    return p
+
+
+def combined():
+    """Assess disruption, decide claim and handle appeal stacked in one picture, between the delay monitor (top) and
+    the passenger (bottom). A picture only: not executable, and not for processdoctor (it reads one process per file)."""
+    gap, ch = 70, 60  # space between pools, height of a collapsed pool
+    monitor_y = 40
+    ta = monitor_y + ch + gap
+    assess = prefixed(assess_disruption(ta), "Assess_")
+    td = assess.pool[1] + assess.pool[3] + gap
+    decide = prefixed(decide_claim(td), "Claim_")
+    tp = decide.pool[1] + decide.pool[3] + gap
+    appeal = prefixed(handle_appeal(tp), "Appeal_")
+    passenger_y = appeal.pool[1] + appeal.pool[3] + gap
+    width = decide.pool[2]
+    for p in (assess, decide, appeal):
+        p.executable, p.extra_attrs = False, ""
+        p.pool = (p.pool[0], p.pool[1], width, p.pool[3])
+    collapsed = [("Participant_Monitor", "Delay monitor (CEP) and recorder", (100, monitor_y, width, ch)),
+                 ("Participant_Passenger", "Passenger", (100, passenger_y, width, ch))]
+
+    n = {**assess.nodes, **decide.nodes, **appeal.nodes}
+    n["Claim_Start_Claim"].label = n["Appeal_Start_Appeal"].label = "above"  # their messages come in from below
+    mon_bot, pas_top = monitor_y + ch, passenger_y
+    gap_dp = decide.pool[1] + decide.pool[3] + gap / 2  # between the decide and appeal pools
+    publish, send, start = n["Assess_Task_Publish"], n["Claim_Task_Send"], n["Claim_Start_Claim"]
+    x_claim = col(9.5)  # where the appeal pool is empty
+    flows = [
+        ("Msg_Delay", "delay situation", "Participant_Monitor", "Assess_Start_Delay", [(start.x, mon_bot), n["Assess_Start_Delay"].top]),
+        ("Msg_Assessment", "disruption assessment", "Assess_Task_Publish", "Participant_Monitor", [publish.top, (publish.x, mon_bot)]),
+        ("Msg_Exclusion", "exclusion", "Assess_Task_Publish", f"Participant_{decide.id}", [publish.bottom, (publish.x, td)]),
+        ("Msg_Outcome", "claim outcome", "Claim_Task_Send", "Participant_Monitor", [send.top, (send.x, mon_bot)]),
+        ("Msg_Claim", "claim with receipt", "Participant_Passenger", "Claim_Start_Claim",
+         [(x_claim, pas_top), (x_claim, gap_dp), (start.x, gap_dp), start.bottom]),
+        ("Msg_Decision", "decision", "Claim_Task_Send", "Participant_Passenger", [send.bottom, (send.x, pas_top)]),
+        ("Msg_Appeal", "appeal", "Participant_Passenger", "Appeal_Start_Appeal",
+         [(n["Appeal_Start_Appeal"].x, pas_top), n["Appeal_Start_Appeal"].bottom]),
+        ("Msg_AppealDecision", "appeal decision", "Appeal_Task_SendAppeal", "Participant_Passenger",
+         [n["Appeal_Task_SendAppeal"].bottom, (n["Appeal_Task_SendAppeal"].x, pas_top)]),
+    ]
+    return [assess, decide, appeal], collapsed, flows
+
+
 # ---- writing ---------------------------------------------------------------------------------------
 
 TYPED_TASKS = ("serviceTask", "businessRuleTask", "userTask", "sendTask", "receiveTask", "manualTask")
@@ -317,6 +376,10 @@ def main() -> None:
     pools, flows = collaboration_overview()
     write("collaboration-overview", document("Definitions_collaboration_overview", [], collapsed=pools,
                                              message_flows=flows, doc=AUTHOR))
+    procs, collapsed, flows = combined()
+    msgs = [(f"Message_{m}", m) for m in (A.DELAY_MESSAGE, A.CLAIM_MESSAGE, A.APPEAL_MESSAGE)]
+    write("to-be-combined", document("Definitions_to_be_combined", procs, collapsed=collapsed, message_flows=flows,
+                                     messages=msgs, doc=AUTHOR))
 
 
 if __name__ == "__main__":

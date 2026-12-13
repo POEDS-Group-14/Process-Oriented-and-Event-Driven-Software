@@ -4,7 +4,7 @@ Owner: **Petru-Razvan Ilisei**. DCR graph, executed on dcrgraphs.net through a s
 
 The passenger disputes a fine: complaint to Movia, Movia's decision (accept, reject or reduce), appeal to Ankenævnet, case handling, the board's decision and Movia's response. P2 pauses and resumes collection around it.
 
-AI use: models, scripts and documents were made with help from Claude (see the group's AI-use declaration).
+AI use: models, scripts and documents were made with AI assistance (see the group's AI-use declaration).
 
 | Folder | Contents |
 |---|---|

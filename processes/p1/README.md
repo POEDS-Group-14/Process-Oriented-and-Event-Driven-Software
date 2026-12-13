@@ -7,7 +7,6 @@ AS-IS and TO-BE in BPMN and DMN, executed on Camunda 7, with Siddhi as the CEP i
 |---|---|
 | `models/travel-guarantee/` | AS-IS: the claim process, its DRD and four decision tables |
 | `models/to-be/` | TO-BE: Assess disruption, Decide claim and Handle appeal, their decision tables, processdoctor variants and DCR compliance rules (`*.rules.dcr.xml`) |
-| `models/archive/` | earlier versions of the models, with other rules |
 | `service/` | bridge, external-task workers, simulator and results pages (Python) |
 | `cep/Rejsegaranti.siddhi` | Siddhi app: delays and weather in, payout alerts from the outcomes |
 | `recorder/` | records Movia's and DSB S-tog's real-time data and the weather |
