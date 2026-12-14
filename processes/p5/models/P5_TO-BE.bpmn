@@ -5,7 +5,6 @@
     <bpmn:participant id="P_PAX" name="Passenger with reduced mobility" processRef="Proc_Pax" />
     <bpmn:participant id="P_DSB" name="Kundecenter - Handicapservice" processRef="Proc_DSB" />
     <bpmn:participant id="P_PRV" name="Assistance provider at station" processRef="Proc_Prv" />
-    <bpmn:participant id="Participant_0i24qnn" name="Event processing (CEP): lift outages matched to booked journeys" />
     <bpmn:messageFlow id="m_01" name="Booking request" sourceRef="t_book" targetRef="s_req" />
     <bpmn:messageFlow id="m_02" name="Confirmation" sourceRef="t_reg" targetRef="c_conf" />
     <bpmn:messageFlow id="m_03" name="Decline" sourceRef="e_no" targetRef="c_decl" />
@@ -22,17 +21,8 @@
     <bpmn:messageFlow id="m_15" name="Help request to train staff" sourceRef="t_staff" targetRef="P_OP" />
     <bpmn:messageFlow id="Flow_1dxx49b" name="Helper confirmed" sourceRef="Activity_1ka2w5b" targetRef="Event_1c1eyce" />
     <bpmn:messageFlow id="Flow_05yiamr" name="Backup order" sourceRef="Activity_1mu727d" targetRef="s_ord" />
-    <bpmn:messageFlow id="Flow_1nn2i79" name="Lift outage on booked route" sourceRef="Participant_0i24qnn" targetRef="s_help" />
     <bpmn:messageFlow id="Flow_0juh9ci" name="Assistance plan change (DSB app)" sourceRef="t_inf" targetRef="Event_0fc7uj2" />
     <bpmn:messageFlow id="Flow_0jchdiy" name="Backup helper confirmed" sourceRef="Activity_1ka2w5b" targetRef="Event_09t5x8t" />
-    <bpmn:textAnnotation id="TextAnnotation_1qbbk9d">
-      <bpmn:text>No help on board; a companion helps</bpmn:text>
-    </bpmn:textAnnotation>
-    <bpmn:association id="Association_028a18l" sourceRef="TextAnnotation_1qbbk9d" targetRef="t_travel" />
-    <bpmn:textAnnotation id="TextAnnotation_assist">
-      <bpmn:text>Escort to and from Meeting Point; operate lift or ramp; carry 1 item (max 20 kg)</bpmn:text>
-    </bpmn:textAnnotation>
-    <bpmn:association id="Association_assist" sourceRef="TextAnnotation_assist" targetRef="t_lift" />
   </bpmn:collaboration>
   <bpmn:process id="Proc_Pax" name="P5 TO-BE: passenger" isExecutable="false">
     <bpmn:startEvent id="s_need" name="Assistance needed">
@@ -1002,14 +992,6 @@
         <di:waypoint x="3195" y="985" />
         <di:waypoint x="3262" y="985" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="Participant_0i24qnn_di" bpmnElement="Participant_0i24qnn" isHorizontal="true">
-        <dc:Bounds x="160" y="1170" width="3930" height="60" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Association_028a18l_di" bpmnElement="Association_028a18l">
-        <di:waypoint x="3400" y="294" />
-        <di:waypoint x="3400" y="315" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="m_01_di" bpmnElement="m_01">
         <di:waypoint x="640" y="395" />
         <di:waypoint x="640" y="572" />
@@ -1029,6 +1011,13 @@
         <di:waypoint x="1215" y="233" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1223" y="473" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m_04_di" bpmnElement="m_04">
+        <di:waypoint x="2360" y="550" />
+        <di:waypoint x="2360" y="373" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2368" y="473" width="70" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="m_05_di" bpmnElement="m_05">
@@ -1054,37 +1043,6 @@
           <dc:Bounds x="648" y="112" width="80" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="m_10_di" bpmnElement="m_10">
-        <di:waypoint x="3252" y="100" />
-        <di:waypoint x="3252" y="590" />
-        <di:waypoint x="3282" y="590" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="3112" y="112" width="135" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="m_12_di" bpmnElement="m_12">
-        <di:waypoint x="3590" y="630" />
-        <di:waypoint x="3590" y="874" />
-        <di:waypoint x="1870" y="874" />
-        <di:waypoint x="1870" y="967" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2993" y="816" width="90" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="m_15_di" bpmnElement="m_15">
-        <di:waypoint x="3630" y="175" />
-        <di:waypoint x="3630" y="100" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="3638" y="112" width="160" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="m_04_di" bpmnElement="m_04">
-        <di:waypoint x="2360" y="550" />
-        <di:waypoint x="2360" y="373" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2368" y="473" width="70" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="m_08_di" bpmnElement="m_08">
         <di:waypoint x="2840" y="395" />
         <di:waypoint x="2840" y="945" />
@@ -1101,6 +1059,14 @@
           <dc:Bounds x="3040" y="520" width="60" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m_10_di" bpmnElement="m_10">
+        <di:waypoint x="3252" y="100" />
+        <di:waypoint x="3252" y="590" />
+        <di:waypoint x="3282" y="590" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3112" y="112" width="135" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="m_11_di" bpmnElement="m_11">
         <di:waypoint x="3578" y="550" />
         <di:waypoint x="3578" y="476" />
@@ -1110,6 +1076,15 @@
           <dc:Bounds x="3585" y="505" width="100" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m_12_di" bpmnElement="m_12">
+        <di:waypoint x="3590" y="630" />
+        <di:waypoint x="3590" y="874" />
+        <di:waypoint x="1870" y="874" />
+        <di:waypoint x="1870" y="967" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2993" y="816" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="m_13_di" bpmnElement="m_13">
         <di:waypoint x="3130" y="945" />
         <di:waypoint x="3130" y="492" />
@@ -1117,6 +1092,13 @@
         <di:waypoint x="3230" y="395" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="3138" y="520" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m_15_di" bpmnElement="m_15">
+        <di:waypoint x="3630" y="175" />
+        <di:waypoint x="3630" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3638" y="112" width="160" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1dxx49b_di" bpmnElement="Flow_1dxx49b">
@@ -1137,15 +1119,6 @@
           <dc:Bounds x="2368" y="815" width="66" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1nn2i79_di" bpmnElement="Flow_1nn2i79">
-        <di:waypoint x="3500" y="1170" />
-        <di:waypoint x="3500" y="866" />
-        <di:waypoint x="3300" y="866" />
-        <di:waypoint x="3300" y="608" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="3514" y="1144" width="180" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0juh9ci_di" bpmnElement="Flow_0juh9ci">
         <di:waypoint x="3602" y="550" />
         <di:waypoint x="3602" y="468" />
@@ -1155,10 +1128,6 @@
           <dc:Bounds x="2554" y="412" width="78" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="TextAnnotation_1qbbk9d_di" bpmnElement="TextAnnotation_1qbbk9d">
-        <dc:Bounds x="3385" y="250" width="120" height="43" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_0jchdiy_di" bpmnElement="Flow_0jchdiy">
         <di:waypoint x="2070" y="945" />
         <di:waypoint x="2070" y="878" />
@@ -1167,13 +1136,6 @@
         <bpmndi:BPMNLabel>
           <dc:Bounds x="2490" y="785" width="71" height="27" />
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="TextAnnotation_assist_di" bpmnElement="TextAnnotation_assist">
-        <dc:Bounds x="3280" y="1048" width="190" height="54" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Association_assist_di" bpmnElement="Association_assist">
-        <di:waypoint x="3280" y="1070" />
-        <di:waypoint x="3175" y="1025" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

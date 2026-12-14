@@ -1,6 +1,0 @@
-FROM siddhiio/siddhi-runner-alpine:latest
-
-WORKDIR /apps
-COPY CommuterGuaranteeApp.siddhi /home/siddhi_user/siddhi-runner/wso2/runner/deployment/siddhi-files/CommuterGuaranteeApp.siddhi
-
-ENTRYPOINT ["sh", "-c", "/home/siddhi_user/siddhi-runner/wso2/runner/bin/carbon.sh"]

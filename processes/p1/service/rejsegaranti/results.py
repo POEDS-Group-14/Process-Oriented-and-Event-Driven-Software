@@ -21,45 +21,59 @@ from .stations import LINES
 from .store import Store
 
 STYLE = """
-:root { --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #fff;
-        --paid: #15803d; --rejected: #b91c1c; --warn-bg: #fef3c7; --warn-fg: #78350f; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c; --card: #292524;
-          --paid: #4ade80; --rejected: #f87171; --warn-bg: #422006; --warn-fg: #fde68a; }
-}
+:root { --bg: #f9fbfc; --ink: #22313f; --navy: #3a5a78; --blue: #4f86b8; --sky: #a6cad8; --pale: #e2eef3;
+        --line: #d5e2ea; --muted: #56697b; --card: #ffffff; --paid: #2b7a57; --rejected: #b03f35;
+        --head: "Poppins", "Segoe UI", system-ui, sans-serif; --body: "DM Sans", "Segoe UI", system-ui, sans-serif; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
-main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
-h1 { font-size: 1.5rem; margin: 0 0 4px; }
-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; }
-.login { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 6px 12px;
-         text-decoration: none; font-weight: 600; white-space: nowrap; }
-.login:hover { border-color: var(--muted); }
-h2 { font-size: 1.1rem; margin: 32px 0 8px; }
-p { margin: 4px 0; }
+html { scrollbar-color: var(--sky) transparent; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); position: relative;
+       overflow-x: hidden; }
+body::before { content: ""; position: fixed; top: 0; right: 0; width: 220px; height: 220px; background: var(--sky);
+               opacity: .55; clip-path: polygon(30% 0, 100% 0, 100% 70%); pointer-events: none; z-index: 0; }
+::selection { background: var(--sky); color: var(--ink); }
+main { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 40px 20px 64px; }
+h1, h2 { font-family: var(--head); color: var(--ink); letter-spacing: -0.01em; }
+h1 { font-size: 1.9rem; font-weight: 700; line-height: 1.15; margin: 0 0 6px; }
+h1 span { color: var(--navy); }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
+.login { background: var(--navy); color: #fff; border-radius: 8px; padding: 8px 14px; text-decoration: none;
+         font-weight: 600; white-space: nowrap; }
+.login:hover { background: var(--ink); }
+h2 { font-size: 1.15rem; font-weight: 600; margin: 40px 0 10px; color: var(--navy); }
+p { margin: 6px 0; max-width: 75ch; }
 .muted { color: var(--muted); }
-.warn { background: var(--warn-bg); color: var(--warn-fg); padding: 10px 14px; border-radius: 8px; margin: 16px 0; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
-.tile { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
-.tile b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-.scroll { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; background: var(--card); font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { color: var(--muted); font-weight: 600; }
+.warn { background: var(--pale); border: 1px solid var(--sky); color: var(--ink); padding: 12px 16px;
+        border-radius: 10px; margin: 20px 0; max-width: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; margin: 20px 0; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+        color: var(--muted); font-size: .88rem; }
+.tile b { display: block; font: 700 1.7rem/1.2 var(--head); color: var(--ink); font-variant-numeric: tabular-nums;
+          margin-bottom: 2px; }
+.tile b.paid { color: var(--paid); }
+.tile b.rejected { color: var(--rejected); }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tr:last-child td, tr:last-child th { border-bottom: 0; }
+th { background: var(--pale); color: var(--navy); font-weight: 600; }
+tbody tr:hover td, tr:hover td { background: #f3f8fb; }
 td.num, th.num { text-align: right; }
 .paid { color: var(--paid); font-weight: 600; }
 .rejected { color: var(--rejected); font-weight: 600; }
-a { color: inherit; }
+a { color: var(--navy); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .signup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
-.signup input { flex: 1 1 220px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--card); color: var(--fg); font: inherit; }
-.signup button { padding: 8px 14px; border: 1px solid var(--fg); border-radius: 8px; background: var(--fg);
-  color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+.signup input { flex: 1 1 220px; padding: 9px 12px; border: 1px solid var(--sky); border-radius: 8px;
+  background: var(--card); color: var(--ink); font: inherit; }
+.signup button { padding: 9px 16px; border: 0; border-radius: 8px; background: var(--navy);
+  color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.signup button:hover { background: var(--ink); }
 .signup label { width: 100%; font-weight: 600; }
-.downloads { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-.downloads a { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
-  text-decoration: none; font-weight: 600; }
-.downloads a:hover, .downloads a:focus-visible { border-color: var(--fg); }
+.downloads { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.downloads a { background: var(--card); border: 1px solid var(--sky); color: var(--navy); border-radius: 8px;
+  padding: 7px 14px; text-decoration: none; font-weight: 600; }
+.downloads a:hover { border-color: var(--navy); }
+.downloads a[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 """
 
 
@@ -126,6 +140,8 @@ def _page(title: str, body: str, refresh: bool = False) -> str:
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 {meta}<title>{escape(title)}</title><style>{STYLE}</style></head>
 <body><main>
 {body}
@@ -150,7 +166,7 @@ def _scope(store: Store) -> Tuple[str, str]:
     delays = store.all("delays")
     real = sum(d.get("source") == "Dataudveksleren" for d in delays)
     if LINES == {"L"}:
-        line = "Line L"
+        line = "the test line"
     elif len(LINES) == 1:
         line = f"line {next(iter(LINES))}"
     else:
@@ -234,8 +250,8 @@ def _comparison(store: Store, camunda, limit: int) -> str:
         f"<td class={d['toBe']}>{d['toBe']}</td><td class=num>{d['toBeDkk']:.2f}</td>"
         f"<td>{escape(_readable(d['toBeReason'] or ''))}</td></tr>" for d in differ[:limit])
     return f"""{head}
-<p class="muted">The same simulated claims, on the same real delays, judged by the AS-IS decision tables (the main
-page) and decided by the TO-BE processes. Only claims the TO-BE has decided are counted.</p>
+<p class="muted">The same claims, judged by the AS-IS decision tables and decided by the TO-BE processes.
+Only claims the TO-BE has decided are counted.</p>
 <div class="tiles">
   <div class="tile"><b>{total}</b>claims compared</div>
   <div class="tile"><b>{total - len(differ)}</b>same outcome and refund</div>
@@ -245,8 +261,6 @@ page) and decided by the TO-BE processes. Only claims the TO-BE has decided are 
 <tr><th></th><th class=num>TO-BE paid</th><th class=num>TO-BE rejected</th><th class=num>Total</th></tr>{rows}
 </table></div>
 <h2>Claims decided differently</h2>
-<p class="muted">The newest {min(limit, len(differ))} of {len(differ)}, by trip start (Copenhagen time): a different
-outcome, or the same outcome with a different refund.</p>
 <div class="scroll"><table>
 <tr><th>Claim</th><th>Trip start</th><th>AS-IS</th><th class=num>DKK</th><th>AS-IS reason</th>
 <th>TO-BE</th><th class=num>DKK</th><th>TO-BE reason</th></tr>
@@ -295,15 +309,12 @@ and every email has an unsubscribe link. Your address is not shown anywhere.</p>
 </form>"""
     reason_rows = "".join(f"<tr><td>{escape(_readable(k))}</td><td class=num>{n}</td></tr>" for k, n in reasons.most_common())
 
-    return _page("Rejsegaranti results, TO-BE", f"""<header><h1>Rejsegaranti claims, {escape(line)}: TO-BE</h1>
+    return _page("Travel guarantee, TO-BE", f"""<header><h1>Travel guarantee claims: TO-BE</h1>
 <a class="login" href="/camunda/app/cockpit/" title="Inspect the process instances (login required)">Camunda Cockpit login</a></header>
-<p class="muted">Process 1 of the Process-Oriented and Event-Driven Software project (DTU), running on Camunda 7.
-Refreshes every minute.</p>
 <nav class="downloads" aria-label="Rules"><a href="./">AS-IS rules</a><a href="to-be" aria-current="page">TO-BE rules</a></nav>
-<p>The outcomes the TO-BE processes decided. Each delay is assessed once (Assess disruption: the exclusion for
-strikes, weather, force majeure and planned changes), and each claim is decided by the TO-BE decision tables
-(Decide claim: receipt, 14-day deadline, one refund per receipt, more than 20 minutes late, refund at most 300 kr).
-The tables run on Camunda. The delays are real; every claim is simulated.</p>
+<p>Outcomes decided by the TO-BE processes. Assess disruption checks each delay once for strikes, weather,
+force majeure and planned changes. Decide claim checks the receipt, the 14-day deadline, one refund per receipt and
+a delay of more than 20 minutes, and refunds up to 300 kr. The delays are real; every claim is simulated.</p>
 <div class="warn">{banner}</div>
 <div class="tiles">
   <div class="tile"><b>{len(delays)}</b>delays reported</div>
@@ -318,8 +329,6 @@ The tables run on Camunda. The delays are real; every claim is simulated.</p>
 <div class="scroll"><table><tr><th>Reason</th><th class=num>Claims</th></tr>{reason_rows}</table></div>
 {_comparison(store, camunda, limit)}
 <h2>Latest decided claims</h2>
-<p class="muted">The newest {min(limit, len(rows))} of {len(rows)}, by trip start (Copenhagen time). Claims without a
-receipt reach the process too and are rejected by the validity table.</p>
 <div class="scroll"><table>
 <tr><th>Claim</th><th>Trip start</th><th>Transport</th><th class=num>Receipt DKK</th><th>Outcome</th>
 <th class=num>Paid DKK</th><th>Reason</th></tr>
@@ -328,7 +337,6 @@ receipt reach the process too and are rejected by the validity table.</p>
 {per_line}
 {signup_form}
 <h2>Download the data</h2>
-<p class="muted">The event logs are exported from Camunda when you click, so they can take a few seconds.</p>
 <nav class="downloads" aria-label="Downloads">{links}</nav>
 """, refresh=True)
 
@@ -340,9 +348,8 @@ def render_as_is(store: Store, camunda, limit: int = 100) -> str:
     line, banner = _scope(store)
     nav = ('<nav class="downloads" aria-label="Rules"><a href="./" aria-current="page">AS-IS rules</a>'
            '<a href="to-be">TO-BE rules</a></nav>')
-    head = f"""<header><h1>Rejsegaranti claims, {escape(line)}: AS-IS</h1>
+    head = f"""<header><h1>Travel guarantee claims: AS-IS</h1>
 <a class="login" href="/camunda/app/cockpit/" title="Inspect the decisions (login required)">Camunda Cockpit login</a></header>
-<p class="muted">Process 1 of the Process-Oriented and Event-Driven Software project (DTU). Refreshes every minute.</p>
 {nav}"""
     try:
         judged = asis.judge(store, camunda) if camunda is not None else None
@@ -351,7 +358,7 @@ def render_as_is(store: Store, camunda, limit: int = 100) -> str:
     else:
         error = None if judged is not None else "no Camunda connection"
     if judged is None:
-        return _page("Rejsegaranti results, AS-IS", f"""{head}
+        return _page("Travel guarantee, AS-IS", f"""{head}
 <div class="warn"><b>The AS-IS decisions are not available right now</b> ({escape(str(error))}). They are made by
 Camunda, which may be restarting. Try again in a minute.</div>""", refresh=True)
 
@@ -360,12 +367,7 @@ Camunda, which may be restarting. Try again in a minute.</div>""", refresh=True)
     refunded = sum(o["refundDkk"] for o in judged)
     rows = sorted(judged, key=lambda o: o.get("tripStart", ""), reverse=True)
     reason_rows = "".join(f"<tr><td>{escape(_readable(k))}</td><td class=num>{n}</td></tr>" for k, n in reasons.most_common())
-    return _page("Rejsegaranti results, AS-IS", f"""{head}
-<p>Every claim judged by the AS-IS rules: Movia's travel guarantee as the four decision tables of the AS-IS model.
-Table 1 checks the claim (receipt attached, received within 14 days); Tables 2 to 4 decide whether the guarantee
-applies (more than 20 minutes late; no strike, weather, force majeure, Flextrafik or planned change announced
-24 hours before); the refund is the taxi fare, at most 300 kr. The tables run on Camunda.</p>
-<div class="warn">{banner}</div>
+    return _page("Travel guarantee, AS-IS", f"""{head}
 <div class="tiles">
   <div class="tile"><b>{len(claims)}</b>claims received</div>
   <div class="tile"><b class="paid">{by_outcome.get('paid', 0)}</b>covered</div>
@@ -375,9 +377,6 @@ applies (more than 20 minutes late; no strike, weather, force majeure, Flextrafi
 <h2>Why claims were not covered</h2>
 <div class="scroll"><table><tr><th>Reason</th><th class=num>Claims</th></tr>{reason_rows}</table></div>
 <h2>Latest claims</h2>
-<p class="muted">The newest {min(limit, len(rows))} of {len(rows)}, by trip start (Copenhagen time). Each claim is
-one leg. The delay a claim refers to is the one its trip matches by time and stop. Every receipt is treated as
-the taxi the AS-IS rules expect.</p>
 <div class="scroll"><table>
 <tr><th>Claim</th><th>Trip start</th><th>Transport</th><th class=num>Receipt DKK</th><th>Outcome</th>
 <th class=num>Refund DKK</th><th>Reason</th></tr>

@@ -46,7 +46,7 @@ How this feeds the models:
 - **Delays and early departures** → the DMN input *Incident* ("delay over 20 min", "left over 2 min early").
 - **`timeKind`** says whether a delay is `expected` (a prediction) or `actual`. The guarantee says a predicted +20 min on Rejseplan is not enough on its own [5], so the claim check should look at the actual time.
 - **`firstSeen` of a planned change** → the DMN input *Planned change announced 24 h before*. It is the time *we* first saw the message, not when Movia published it.
-- **Weather** → the DMN input *Cause of disruption* (force majeure), using the thresholds and their justification in `docs/to-be-redesign.md`.
+- **Weather** → the DMN input *Cause of disruption* (force majeure).
 - **Not in these feeds:** whether the passenger was visible to the driver, whether the bus was full, and whether a stop was requested. Those come from the claim.
 
 ## Install on a Debian or Ubuntu server
