@@ -1849,6 +1849,10 @@
                 <exclude sourceId="Settle" targetId="Payment" filterLevel="100" description="" time="" groups=""/>
                 <exclude sourceId="SendToBoard" targetId="Withdraw" filterLevel="100" description="" time="" groups=""/>
                 <exclude sourceId="SendToBoard" targetId="Settle" filterLevel="100" description="" time="" groups=""/>
+                <exclude sourceId="SendToBoard" targetId="Hearing" filterLevel="100" description="" time="" groups=""/>
+                <exclude sourceId="SendToBoard" targetId="PriorJudgment" filterLevel="100" description="" time="" groups=""/>
+                <exclude sourceId="SendToBoard" targetId="RejectCase" filterLevel="100" description="" time="" groups=""/>
+                <exclude sourceId="RequestReview" targetId="RequestReview" filterLevel="100" description="" time="" groups=""/>
                 <exclude sourceId="Closers" targetId="Case" filterLevel="100" description="" time="" groups=""/>
                 <exclude sourceId="SendToBoard" targetId="SendToBoard" filterLevel="100" description="" time="" groups=""/>
                 <exclude sourceId="PriorJudgment" targetId="PriorJudgment" filterLevel="100" description="" time="" groups=""/>
