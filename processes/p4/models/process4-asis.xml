@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <dcr:definitions xmlns:dcr="http://tk/schema/dcr" xmlns:dcrDi="http://tk/schema/dcrDi" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC">
   <dcr:dcrGraph id="dcrGraph">
-    <dcr:event id="Event_0fvev7z" role="Traveler" description="Check in" included="true" executed="false" pending="false" enabled="false" />
+    <dcr:event id="Event_0fvev7z" role="Traveler" description="Check in" included="true" executed="false" pending="false" enabled="false">
+      <dcr:eventData name="Personal" type="Bool" />
+    </dcr:event>
     <dcr:event id="Event_0b1avny" role="Traveler" description="Check out" included="false" executed="false" pending="false" enabled="false" />
     <dcr:event id="Event_1b888ci" role="Rejsekort system" description="Auto check-out after 12h" included="false" executed="false" pending="false" enabled="false" />
     <dcr:event id="Event_00oau2t" role="Rejsekort system" description="Charge real fare" included="false" executed="false" pending="false" enabled="false" />
@@ -64,6 +66,12 @@
   </dcr:dcrGraph>
   <dcrDi:dcrRootBoard id="RootBoard">
     <dcrDi:dcrPlane id="Plane" boardElement="dcrGraph">
+      <dcrDi:relation id="Relation_0rw2jil_di" boardElement="Relation_0rw2jil">
+        <dcrDi:waypoint x="-70" y="100" />
+        <dcrDi:waypoint x="-50" y="100" />
+        <dcrDi:waypoint x="-50" y="690" />
+        <dcrDi:waypoint x="-160" y="690" />
+      </dcrDi:relation>
       <dcrDi:relation id="Relation_1fx4d02_di" boardElement="Relation_1fx4d02">
         <dcrDi:waypoint x="-350" y="250" />
         <dcrDi:waypoint x="-200" y="250" />
@@ -292,12 +300,6 @@
         <dcrDi:waypoint x="-415" y="220" />
         <dcrDi:waypoint x="-415" y="25" />
         <dcrDi:waypoint x="-200" y="25" />
-      </dcrDi:relation>
-      <dcrDi:relation id="Relation_0rw2jil_di" boardElement="Relation_0rw2jil">
-        <dcrDi:waypoint x="-70" y="100" />
-        <dcrDi:waypoint x="-50" y="100" />
-        <dcrDi:waypoint x="-50" y="690" />
-        <dcrDi:waypoint x="-160" y="690" />
       </dcrDi:relation>
       <dcrDi:dcrShape id="Event_0fvev7z_di" boardElement="Event_0fvev7z">
         <dc:Bounds x="-480" y="220" width="130" height="150" />

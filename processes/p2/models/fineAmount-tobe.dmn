@@ -1,71 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_fineAmountToBe" name="Set amount (TO-BE)" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1xxftka" name="Set amount (TO-BE)" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
   <decision id="fineAmountToBe" name="Set amount (TO-BE)">
-    <decisionTable id="DecisionTable_fineAmountToBe" hitPolicy="FIRST">
-      <input id="Input_traveller" label="Passenger type">
-        <inputExpression id="InputExpression_traveller" typeRef="string">
+    <decisionTable id="DecisionTable_0uxmnr3" hitPolicy="FIRST">
+      <input id="Input_1" label="Passenger type">
+        <inputExpression id="InputExpression_1" typeRef="string">
           <text>passenger</text>
         </inputExpression>
       </input>
-      <input id="Input_commuter" label="Registered commuter card valid?">
-        <inputExpression id="InputExpression_commuter" typeRef="boolean">
+      <input id="InputClause_109t7f2" label="Registered commuter card valid?">
+        <inputExpression id="LiteralExpression_0ddl8ke" typeRef="boolean">
           <text>commuterCardValid</text>
         </inputExpression>
       </input>
-      <output id="Output_fineAmount" label="Fine amount (kr)" name="fineAmount" typeRef="integer" />
-      <rule id="Rule_a_0">
-        <description>TO-BE, P2-37 (travel rules 2.7.5): a valid personal commuter card is found at the inspection, so the reduced fee is issued on the spot</description>
-        <inputEntry id="IE_a_0_1">
-          <text></text>
+      <output id="Output_1" label="Fine amount (kr)" name="fineAmount" typeRef="integer" />
+      <rule id="DecisionRule_0u7ja68">
+        <description> a valid personal commuter card is found at the inspection, so the reduced fee is issued on the spot</description>
+        <inputEntry id="UnaryTests_1nom793">
+          <text>"adult","youth","child"</text>
         </inputEntry>
-        <inputEntry id="IE_a_0_2">
+        <inputEntry id="UnaryTests_0vgiztx">
           <text>true</text>
         </inputEntry>
-        <outputEntry id="OE_a_0">
+        <outputEntry id="LiteralExpression_1z8yi5k">
           <text>125</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_a_1">
-        <description>P2-24, P2-31: Movia also states that there are no reduction for students or pensioners</description>
-        <inputEntry id="IE_a_1_1">
+      <rule id="DecisionRule_1thm3ht">
+        <description>Movia also states that there are no reduction for students or pensioners</description>
+        <inputEntry id="UnaryTests_0sed00y">
           <text>"adult","youth"</text>
         </inputEntry>
-        <inputEntry id="IE_a_1_2">
+        <inputEntry id="UnaryTests_0u3ifmm">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_a_1">
+        <outputEntry id="LiteralExpression_0z5kk2y">
           <text>1000</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_a_2">
-        <description>P2-24</description>
-        <inputEntry id="IE_a_2_1">
+      <rule id="DecisionRule_0kj2ptm">
+        <description></description>
+        <inputEntry id="UnaryTests_1sthg1b">
           <text>"child","dog"</text>
         </inputEntry>
-        <inputEntry id="IE_a_2_2">
+        <inputEntry id="UnaryTests_16lu02x">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_a_2">
+        <outputEntry id="LiteralExpression_0bcgxdu">
           <text>500</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_a_3">
-        <description>P2-24</description>
-        <inputEntry id="IE_a_3_1">
+      <rule id="DecisionRule_1gjxb3d">
+        <description></description>
+        <inputEntry id="UnaryTests_084vcoi">
           <text>"bike"</text>
         </inputEntry>
-        <inputEntry id="IE_a_3_2">
+        <inputEntry id="UnaryTests_03hiq77">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_a_3">
+        <outputEntry id="LiteralExpression_0l91jza">
           <text>100</text>
         </outputEntry>
       </rule>
     </decisionTable>
   </decision>
   <dmndi:DMNDI>
-    <dmndi:DMNDiagram id="DMNDiagram_fineAmountToBe">
-      <dmndi:DMNShape id="DMNShape_fineAmountToBe" dmnElementRef="fineAmountToBe">
+    <dmndi:DMNDiagram id="DMNDiagram_028y6tp">
+      <dmndi:DMNShape id="DMNShape_1pqsqvn" dmnElementRef="fineAmountToBe">
         <dc:Bounds height="80" width="180" x="160" y="100" />
       </dmndi:DMNShape>
     </dmndi:DMNDiagram>

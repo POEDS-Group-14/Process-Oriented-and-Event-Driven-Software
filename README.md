@@ -1,6 +1,6 @@
 # Passenger rights in Danish public transport
 
-DTU 02268 Process-Oriented and Event-Driven Software Systems, Group 14.
+DTU 02268 Process-Oriented and Event-Driven Software Systems, Group 7.
 
 Six processes that handle what a passenger is entitled to when a journey does not go as planned, on Movia buses and local trains, DSB trains and S-tog, and the Rejsekort ticket system.
 
@@ -15,9 +15,7 @@ Six processes that handle what a passenger is entitled to when a journey does no
 
 ## Folders
 
-- `identification/`: process landscape and portfolio
-- `processes/p1` to `processes/p6`: the models of each process, plus the code of P1 and P3
+- `processes/p1` to `processes/p6`: the AS-IS and TO-BE models of each process with SVG pictures, plus the code of P1 and P3
 - `processes/process-rules.txt`: link to the rules of all processes, each with its source
-- `report/`: link to the report
 
 How to run P1 and P3: `processes/p1/README.md` and `processes/p3/README.md`.

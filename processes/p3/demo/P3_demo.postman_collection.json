@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "P3 demo",
-    "description": "P3 demo: events from the outside world, sent to Siddhi. Decisions by people are clicked on the P3 page (http://localhost:5000). Order: 1, 2, then on the page Reject complaint, Send decision with new deadline, Submit appeal form (1000), then 3 and 4, then on the page Party hearing and Send to board, and wait 2 minutes. Change the fineId variable for every new run.",
+    "description": "P3 demo: events from the outside world, sent to Siddhi. Decisions by people are clicked on the P3 page (http://localhost:5000). Order: 1, 2, then on the page Reject complaint and Send decision with new deadline, then 3, 4 and 5, then on the page Party hearing and Send to board, and wait 2 minutes. Change the fineId variable for every new run.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -58,11 +58,34 @@
           }
         },
         "url": "{{siddhi}}",
-        "description": "The passenger complains. Siddhi: P3 did ... Complain to operator. Then on the page: Reject complaint, Send decision with new deadline, Submit appeal form with 1000."
+        "description": "The passenger complains. Siddhi: P3 did ... Complain to operator. Then on the page: Reject complaint and Send decision with new deadline."
       }
     },
     {
-      "name": "3. Fee paid: wrong amount (80 kr)",
+      "name": "3. Appeal submitted (1,000 kr)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event\": {\"fineId\": \"{{fineId}}\", \"eventType\": \"AppealSubmitted\", \"amount\": 1000}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{siddhi}}",
+        "description": "The passenger sends the appeal form for the 1,000 kr fine. Siddhi: P3 did ... Submit appeal form (the fee check now expects 160 kr)."
+      }
+    },
+    {
+      "name": "4. Fee paid: wrong amount (80 kr)",
       "request": {
         "method": "POST",
         "header": [
@@ -81,11 +104,11 @@
           }
         },
         "url": "{{siddhi}}",
-        "description": "After the appeal form with 1000. Siddhi: ALERT to the secretariat: wrong appeal fee [fine, 80, 160]. Sent before the appeal form: ALERT ... payment without an appeal."
+        "description": "After the appeal form. Siddhi: ALERT to the secretariat: wrong appeal fee [fine, 80, 160]. Sent before the appeal form: ALERT ... payment without an appeal."
       }
     },
     {
-      "name": "4. Fee paid: right amount (160 kr)",
+      "name": "5. Fee paid: right amount (160 kr)",
       "request": {
         "method": "POST",
         "header": [

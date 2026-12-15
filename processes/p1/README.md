@@ -7,7 +7,6 @@ AS-IS and TO-BE in BPMN and DMN, executed on Camunda 7, with Siddhi as the CEP i
 |---|---|
 | `models/travel-guarantee/` | AS-IS: the claim process, its DRD and four decision tables |
 | `models/to-be/` | TO-BE: Assess disruption, Decide claim and Handle appeal, their decision tables, processdoctor variants and DCR compliance rules (`*.rules.dcr.xml`) |
-| `models/archive/` | earlier versions of the models, with other rules |
 | `service/` | bridge, external-task workers, simulator and results pages (Python) |
 | `cep/Rejsegaranti.siddhi` | Siddhi app: delays and weather in, payout alerts from the outcomes |
 | `recorder/` | records Movia's and DSB S-tog's real-time data and the weather |
@@ -16,7 +15,10 @@ AS-IS and TO-BE in BPMN and DMN, executed on Camunda 7, with Siddhi as the CEP i
 
 ## Run it locally
 
-Requirements: [uv](https://docs.astral.sh/uv/) and Camunda 7 Run on port 8085, either with Docker (`docker compose up -d`) or from the Camunda 7 Run zip (Java 17, `server.port: 8085` in `configuration/default.yml`).
+Requirements: [uv](https://docs.astral.sh/uv/) and Camunda 7 Run on port 8085:
+
+- **Zip (used on Windows):** download Camunda 7 Run 7.18 from https://camunda.org/release/camunda-bpm/run/7.18/ (needs Java 17) and unzip it, for example to `C:\camunda-run`. In `configuration/default.yml`, set `server: port: 8085` and, under `camunda.bpm.run`, `example: enabled: false` (otherwise Camunda adds its invoice demo). Start it with `start.bat` (`start.sh` on Linux/macOS) and wait until it has started.
+- **Docker:** `docker compose up -d`. If the image cannot be pulled ("pull access denied"), use the zip.
 
 ```bash
 cd service
@@ -30,10 +32,11 @@ uv run rejsegaranti export          # event logs (XES) to ../out/
 ```
 
 - On Windows, add `--with tzdata` to every `uv run`, or the dates are computed without the Copenhagen time zone.
-- Results: `localhost:8090/` (AS-IS) and `localhost:8090/to-be` (TO-BE). Cockpit: `localhost:8085/camunda` (demo/demo).
+- Results: `localhost:8090/` (AS-IS) and `localhost:8090/to-be` (TO-BE). Cockpit: `localhost:8085/camunda/app/cockpit/default/` (demo/demo). Finished instances are not listed in Cockpit; the results pages show them.
 - Appeal: `POST localhost:8090/appeals` with `{"claimId": "C0001", "reason": "..."}`. A case worker decides it in Tasklist (group `caseworker`).
 - After a model change, `uv run rejsegaranti replay` decides the stored delays and claims again. It backs up `out/registry.json` first.
-- Fresh start: delete `out/registry.json` and reset Camunda (`docker compose down`). Otherwise known delays are skipped and repeated claims get HTTP 409.
+- Run only one bridge (`rejsegaranti run`) at a time; a second one overwrites `out/registry.json`. On Windows, find an old one with `netstat -ano | findstr :8090` and stop it with `taskkill /PID <pid> /F`.
+- Fresh start: stop the bridge, delete `out/registry.json` and reset Camunda (`docker compose down`, or with the zip: stop Camunda and delete its `camunda-h2-default` folder). Otherwise known delays are skipped and repeated claims get HTTP 409.
 - Optional settings: `CAMUNDA_PORT` (8085), `CAMUNDA_URL`, `CEP_URL` (the Siddhi app, `http://localhost:8006/outcomes`), `BRIDGE_PORT` (8090), `DATA_DIR` (`out/`).
 - Siddhi locally: Siddhi runner 5.1.2 needs Java 8 to 11. Copy `cep/Rejsegaranti.siddhi` into the runner's `deployment/siddhi-files/`, start it with `JAVA_OPTS=-Duser.timezone=Europe/Copenhagen <runner>/bin/runner.sh`, then run the bridge with `CEP_URL=http://localhost:8006/outcomes` and the recorder with `CEP_URL=http://localhost:8006`.
 - macOS with the repo in an iCloud-synced folder: keep the environment outside it with `cd service && rm -rf .venv && UV_PROJECT_ENVIRONMENT=venv.nosync uv sync && ln -s venv.nosync .venv`.

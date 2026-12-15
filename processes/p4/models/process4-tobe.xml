@@ -5,9 +5,9 @@
       <dcr:eventData name="Personal" type="Bool" default="" />
     </dcr:event>
     <dcr:event id="Event_0b1avny" role="Traveler" description="Check out" included="false" executed="false" pending="false" enabled="false" />
-    <dcr:event id="Event_1b888ci" role="Rejsekort system" description="Auto check-out after X h" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:event id="Event_1b888ci" role="Rejsekort system" description="Auto check-out after 3 h" included="false" executed="false" pending="false" enabled="false" />
     <dcr:event id="Event_00oau2t" role="Rejsekort system" description="Charge real fare" included="false" executed="false" pending="false" enabled="false" />
-    <dcr:event id="Event_0jw3hoi" role="Rejsekort system" description="Charge X-hour fare" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:event id="Event_0jw3hoi" role="Rejsekort system" description="Charge standard 3-hour fare" included="false" executed="false" pending="false" enabled="false" />
     <dcr:event id="Event_11jpm52" role="Traveler" description="Appeal to appeals board" included="false" executed="false" pending="false" enabled="false" />
     <dcr:event id="Event_1nzdudx" role="Traveler" description="Contact Customer Centre" included="false" executed="false" pending="false" enabled="false" />
     <dcr:event id="Event_0hga1ui" role="Ticket inspector" description="Issue penalty fare" included="false" executed="false" pending="false" enabled="false" />
@@ -65,6 +65,7 @@
     <dcr:relation id="Relation_0rw2jil" type="include" sourceRef="Event_0b1avny" targetRef="Event_0k5k46v" />
     <dcr:event id="Event_1r7m2qd" role="Rejsekort system" description="Send reminder" included="false" executed="false" pending="false" enabled="false" />
     <dcr:relation id="Relation_0a8k3vn" type="include" sourceRef="Event_0fvev7z" targetRef="Event_1r7m2qd" guard="Personal = true" />
+    <dcr:relation id="Relation_1r5m7rq" type="response" sourceRef="Event_0fvev7z" targetRef="Event_1r7m2qd" guard="Personal = true" time="PT2H" />
     <dcr:relation id="Relation_1c5t9wr" type="condition" sourceRef="Event_0fvev7z" targetRef="Event_1r7m2qd" time="PT2H" />
     <dcr:relation id="Relation_0d2x6hp" type="exclude" sourceRef="Event_0b1avny" targetRef="Event_1r7m2qd" />
     <dcr:relation id="Relation_1f4n8jz" type="exclude" sourceRef="Event_1b888ci" targetRef="Event_1r7m2qd" />
@@ -72,6 +73,42 @@
   </dcr:dcrGraph>
   <dcrDi:dcrRootBoard id="RootBoard">
     <dcrDi:dcrPlane id="Plane" boardElement="dcrGraph">
+      <dcrDi:relation id="Relation_0g7q1mb_di" boardElement="Relation_0g7q1mb">
+        <dcrDi:waypoint x="-720" y="370" />
+        <dcrDi:waypoint x="-720" y="390" />
+        <dcrDi:waypoint x="-770" y="390" />
+        <dcrDi:waypoint x="-770" y="330" />
+        <dcrDi:waypoint x="-750" y="330" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1f4n8jz_di" boardElement="Relation_1f4n8jz">
+        <dcrDi:waypoint x="-190" y="370" />
+        <dcrDi:waypoint x="-190" y="420" />
+        <dcrDi:waypoint x="-685" y="420" />
+        <dcrDi:waypoint x="-685" y="370" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0d2x6hp_di" boardElement="Relation_0d2x6hp">
+        <dcrDi:waypoint x="-200" y="115" />
+        <dcrDi:waypoint x="-685" y="115" />
+        <dcrDi:waypoint x="-685" y="220" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1c5t9wr_di" boardElement="Relation_1c5t9wr">
+        <dcrDi:waypoint x="-480" y="300" />
+        <dcrDi:waypoint x="-620" y="300" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1r5m7rq_di" boardElement="Relation_1r5m7rq">
+        <dcrDi:waypoint x="-480" y="340" />
+        <dcrDi:waypoint x="-620" y="340" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0a8k3vn_di" boardElement="Relation_0a8k3vn">
+        <dcrDi:waypoint x="-480" y="260" />
+        <dcrDi:waypoint x="-620" y="260" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0rw2jil_di" boardElement="Relation_0rw2jil">
+        <dcrDi:waypoint x="-70" y="100" />
+        <dcrDi:waypoint x="-50" y="100" />
+        <dcrDi:waypoint x="-50" y="690" />
+        <dcrDi:waypoint x="-160" y="690" />
+      </dcrDi:relation>
       <dcrDi:relation id="Relation_1fx4d02_di" boardElement="Relation_1fx4d02">
         <dcrDi:waypoint x="-350" y="250" />
         <dcrDi:waypoint x="-200" y="250" />
@@ -301,12 +338,6 @@
         <dcrDi:waypoint x="-415" y="25" />
         <dcrDi:waypoint x="-200" y="25" />
       </dcrDi:relation>
-      <dcrDi:relation id="Relation_0rw2jil_di" boardElement="Relation_0rw2jil">
-        <dcrDi:waypoint x="-70" y="100" />
-        <dcrDi:waypoint x="-50" y="100" />
-        <dcrDi:waypoint x="-50" y="690" />
-        <dcrDi:waypoint x="-160" y="690" />
-      </dcrDi:relation>
       <dcrDi:dcrShape id="Event_0fvev7z_di" boardElement="Event_0fvev7z">
         <dc:Bounds x="-480" y="220" width="130" height="150" />
       </dcrDi:dcrShape>
@@ -349,32 +380,6 @@
       <dcrDi:dcrShape id="Event_0k5k46v_di" boardElement="Event_0k5k46v">
         <dc:Bounds x="-290" y="650" width="130" height="150" />
       </dcrDi:dcrShape>
-      <dcrDi:relation id="Relation_0a8k3vn_di" boardElement="Relation_0a8k3vn">
-        <dcrDi:waypoint x="-480" y="260" />
-        <dcrDi:waypoint x="-620" y="260" />
-      </dcrDi:relation>
-      <dcrDi:relation id="Relation_1c5t9wr_di" boardElement="Relation_1c5t9wr">
-        <dcrDi:waypoint x="-480" y="300" />
-        <dcrDi:waypoint x="-620" y="300" />
-      </dcrDi:relation>
-      <dcrDi:relation id="Relation_0d2x6hp_di" boardElement="Relation_0d2x6hp">
-        <dcrDi:waypoint x="-200" y="115" />
-        <dcrDi:waypoint x="-685" y="115" />
-        <dcrDi:waypoint x="-685" y="220" />
-      </dcrDi:relation>
-      <dcrDi:relation id="Relation_1f4n8jz_di" boardElement="Relation_1f4n8jz">
-        <dcrDi:waypoint x="-190" y="370" />
-        <dcrDi:waypoint x="-190" y="420" />
-        <dcrDi:waypoint x="-685" y="420" />
-        <dcrDi:waypoint x="-685" y="370" />
-      </dcrDi:relation>
-      <dcrDi:relation id="Relation_0g7q1mb_di" boardElement="Relation_0g7q1mb">
-        <dcrDi:waypoint x="-720" y="370" />
-        <dcrDi:waypoint x="-720" y="390" />
-        <dcrDi:waypoint x="-770" y="390" />
-        <dcrDi:waypoint x="-770" y="330" />
-        <dcrDi:waypoint x="-750" y="330" />
-      </dcrDi:relation>
       <dcrDi:dcrShape id="Event_1r7m2qd_di" boardElement="Event_1r7m2qd">
         <dc:Bounds x="-750" y="220" width="130" height="150" />
       </dcrDi:dcrShape>
