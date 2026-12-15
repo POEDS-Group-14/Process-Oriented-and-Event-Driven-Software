@@ -1,103 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_fineRecipient" name="Determine fine recipient" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_09iyzvm" name="Determine fine recipient" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
   <decision id="fineRecipient" name="Fine recipient">
-    <decisionTable id="DecisionTable_fineRecipient" hitPolicy="FIRST">
-      <input id="Input_traveller" label="Passenger type">
-        <inputExpression id="InputExpression_traveller" typeRef="string">
+    <decisionTable id="DecisionTable_1okcu4v" hitPolicy="FIRST">
+      <input id="Input_1" label="Passenger type">
+        <inputExpression id="InputExpression_1" typeRef="string">
           <text>passenger</text>
         </inputExpression>
       </input>
-      <input id="Input_alone" label="Travelling alone?">
-        <inputExpression id="InputExpression_alone" typeRef="boolean">
+      <input id="InputClause_1a0g442" label="Travelling alone?">
+        <inputExpression id="LiteralExpression_0w2vicx" typeRef="boolean">
           <text>travellingAlone</text>
         </inputExpression>
       </input>
-      <input id="Input_companion" label="Travelling with (adult / child)">
-        <inputExpression id="InputExpression_companion" typeRef="string">
+      <input id="InputClause_1z9g28l" label="Travelling with (adult / child)">
+        <inputExpression id="LiteralExpression_04hgwou" typeRef="string">
           <text>companionType</text>
         </inputExpression>
       </input>
-      <output id="Output_fineRecipient" label="Fine recipient" name="fineRecipient" typeRef="string" />
-      <rule id="Rule_r_1">
-        <description>P2-57: separate fine for the dog or bike, issued to the person travelling with it</description>
-        <inputEntry id="IE_r_1_1">
+      <output id="Output_1" label="Fine recipient" name="fineRecipient" typeRef="string" />
+      <rule id="DecisionRule_0e56e3f">
+        <description>separate fine for the dog or bike, issued to the person travelling with it</description>
+        <inputEntry id="UnaryTests_1rabxs5">
           <text>"dog","bike"</text>
         </inputEntry>
-        <inputEntry id="IE_r_1_2">
+        <inputEntry id="UnaryTests_1utpnwb">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_r_1_3">
+        <inputEntry id="UnaryTests_1vb9zch">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_r_1">
+        <outputEntry id="LiteralExpression_0eswmcc">
           <text>"owner"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_r_2">
-        <description>P2-35: a child travelling alone gets the fine themselves</description>
-        <inputEntry id="IE_r_2_1">
+      <rule id="DecisionRule_1l25zuz">
+        <description>a child travelling alone gets the fine themselves</description>
+        <inputEntry id="UnaryTests_0hmbky3">
           <text>"child"</text>
         </inputEntry>
-        <inputEntry id="IE_r_2_2">
+        <inputEntry id="UnaryTests_1mdc0cz">
           <text>true</text>
         </inputEntry>
-        <inputEntry id="IE_r_2_3">
+        <inputEntry id="UnaryTests_09yham0">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_r_2">
+        <outputEntry id="LiteralExpression_1xd3vxz">
           <text>"self"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_r_3">
-        <description>P2-35: child without a valid ticket travelling with an adult: the adult gets the fine, at the child rate (§2.7.3.1). Whether the free-children limit was exceeded is checked in Check ticket (P2-07)</description>
-        <inputEntry id="IE_r_3_1">
+      <rule id="DecisionRule_06w2vtx">
+        <description>child without a valid ticket travelling with an adult: the adult gets the fine, at the child rate. Whether the free-children limit was exceeded is checked in Check ticket</description>
+        <inputEntry id="UnaryTests_16nx92e">
           <text>"child"</text>
         </inputEntry>
-        <inputEntry id="IE_r_3_2">
+        <inputEntry id="UnaryTests_1hg8efi">
           <text>false</text>
         </inputEntry>
-        <inputEntry id="IE_r_3_3">
+        <inputEntry id="UnaryTests_1u6cr3k">
           <text>"adult"</text>
         </inputEntry>
-        <outputEntry id="OE_r_3">
+        <outputEntry id="LiteralExpression_09ywnqt">
           <text>"accompanyingAdult"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_r_4">
-        <description>P2-35: child under 16 with more than one child under 12: the paying child gets it</description>
-        <inputEntry id="IE_r_4_1">
+      <rule id="DecisionRule_15c7vva">
+        <description>child under 16 with more than one child under 12: the paying child gets it</description>
+        <inputEntry id="UnaryTests_00wvns2">
           <text>"child"</text>
         </inputEntry>
-        <inputEntry id="IE_r_4_2">
+        <inputEntry id="UnaryTests_12w4n1k">
           <text>false</text>
         </inputEntry>
-        <inputEntry id="IE_r_4_3">
+        <inputEntry id="UnaryTests_0v3oomr">
           <text>"child"</text>
         </inputEntry>
-        <outputEntry id="OE_r_4">
+        <outputEntry id="LiteralExpression_1ythguv">
           <text>"payingChild"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_r_5">
+      <rule id="DecisionRule_0a56je0">
         <description>Default: adults, young people and any other case get their own fine</description>
-        <inputEntry id="IE_r_5_1">
+        <inputEntry id="UnaryTests_1iz7yco">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_r_5_2">
+        <inputEntry id="UnaryTests_1iefk75">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_r_5_3">
+        <inputEntry id="UnaryTests_0w30eha">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_r_5">
+        <outputEntry id="LiteralExpression_0py86eh">
           <text>"self"</text>
         </outputEntry>
       </rule>
     </decisionTable>
   </decision>
   <dmndi:DMNDI>
-    <dmndi:DMNDiagram id="DMNDiagram_fineRecipient">
-      <dmndi:DMNShape id="DMNShape_fineRecipient" dmnElementRef="fineRecipient">
+    <dmndi:DMNDiagram id="DMNDiagram_0r1zc3n">
+      <dmndi:DMNShape id="DMNShape_0axoyfw" dmnElementRef="fineRecipient">
         <dc:Bounds height="80" width="180" x="160" y="100" />
       </dmndi:DMNShape>
     </dmndi:DMNDiagram>

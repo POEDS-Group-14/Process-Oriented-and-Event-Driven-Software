@@ -1,215 +1,215 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_ticketValid" name="Check ticket" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0y5e1p9" name="Check ticket" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
   <decision id="ticketValid" name="Check ticket">
-    <decisionTable id="DecisionTable_ticketValid" hitPolicy="FIRST">
-      <input id="Input_ticketShown" label="Ticket shown?">
-        <inputExpression id="InputExpression_ticketShown" typeRef="boolean">
+    <decisionTable id="DecisionTable_1wi6r45" hitPolicy="FIRST">
+      <input id="Input_1" label="Ticket shown?">
+        <inputExpression id="InputExpression_1" typeRef="boolean">
           <text>ticketShown</text>
         </inputExpression>
       </input>
-      <input id="Input_validAtBoarding" label="Valid at boarding?">
-        <inputExpression id="InputExpression_validAtBoarding" typeRef="boolean">
+      <input id="InputClause_14asia7" label="Valid at boarding?">
+        <inputExpression id="LiteralExpression_1o9ue55" typeRef="boolean">
           <text>validAtBoarding</text>
         </inputExpression>
       </input>
-      <input id="Input_validForDateAndZones" label="Valid for date and zones?">
-        <inputExpression id="InputExpression_validForDateAndZones" typeRef="boolean">
+      <input id="InputClause_1kreaag" label="Valid for date and zones?">
+        <inputExpression id="LiteralExpression_03popwm" typeRef="boolean">
           <text>validForDateAndZones</text>
         </inputExpression>
       </input>
-      <input id="Input_customerTypeOk" label="Customer type correct ?">
-        <inputExpression id="InputExpression_customerTypeOk" typeRef="boolean">
+      <input id="InputClause_1lt2jfn" label="Customer type correct ?">
+        <inputExpression id="LiteralExpression_0coi4o2" typeRef="boolean">
           <text>customerTypeOk</text>
         </inputExpression>
       </input>
-      <input id="Input_allCheckedIn" label="All travellers, dogs and bikes checked in?">
-        <inputExpression id="InputExpression_allCheckedIn" typeRef="boolean">
+      <input id="InputClause_11s7cyd" label="All travellers, dogs and bikes checked in?">
+        <inputExpression id="LiteralExpression_1ktiah2" typeRef="boolean">
           <text>allCheckedIn</text>
         </inputExpression>
       </input>
-      <input id="Input_bikeRestricted" label="Bike on restricted line and time?">
-        <inputExpression id="InputExpression_bikeRestricted" typeRef="boolean">
+      <input id="InputClause_04d0mp5" label="Bike on restricted line and time?">
+        <inputExpression id="LiteralExpression_15zch5f" typeRef="boolean">
           <text>bikeRestricted</text>
         </inputExpression>
       </input>
-      <output id="Output_ticketResult" label="Ticket result" name="ticketResult" typeRef="string">
-        <outputValues id="OutputValues_ticketResult">
+      <output id="Output_1" label="Ticket result" name="ticketResult" typeRef="string">
+        <outputValues id="UnaryTests_1wzx1hk">
           <text>"valid","fee"</text>
         </outputValues>
       </output>
-      <rule id="Rule_noTicket">
-        <description>P2-25, P2-40, P2-41: no ticket shown (missing/forgotten/phone ran out of battery)</description>
-        <inputEntry id="IE_1_1">
+      <rule id="DecisionRule_15fxv1g">
+        <description>no ticket shown (missing/forgotten/phone ran out of battery)</description>
+        <inputEntry id="UnaryTests_05wbiwg">
           <text>false</text>
         </inputEntry>
-        <inputEntry id="IE_1_2">
+        <inputEntry id="UnaryTests_0rpctq9">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_1_3">
+        <inputEntry id="UnaryTests_1xybxd9">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_1_4">
+        <inputEntry id="UnaryTests_06kp173">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_1_5">
+        <inputEntry id="UnaryTests_00mcdk0">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_1_6">
+        <inputEntry id="UnaryTests_1sin5nj">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_1">
+        <outputEntry id="LiteralExpression_1yx0q0n">
           <text>"fee"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_lateCheckIn">
-        <description>P2-05, P2-06, P2-08: app check-in, Basiskort check-in or Rejsebillet ticket was done after boarding</description>
-        <inputEntry id="IE_2_1">
+      <rule id="DecisionRule_0mxrpwm">
+        <description>app check-in, Basiskort check-in or Rejsebillet ticket was done after boarding</description>
+        <inputEntry id="UnaryTests_178qjc7">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_2_2">
+        <inputEntry id="UnaryTests_1zq3s63">
           <text>false</text>
         </inputEntry>
-        <inputEntry id="IE_2_3">
+        <inputEntry id="UnaryTests_163dgsn">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_2_4">
+        <inputEntry id="UnaryTests_0b0r79r">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_2_5">
+        <inputEntry id="UnaryTests_1zato7h">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_2_6">
+        <inputEntry id="UnaryTests_1j2wozx">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_2">
+        <outputEntry id="LiteralExpression_0eyh8gy">
           <text>"fee"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_dateZones">
-        <description>P2-11, P2-12, P2-47: ticket expired, has missing zone, or single ticket was not bought from the start zone</description>
-        <inputEntry id="IE_3_1">
+      <rule id="DecisionRule_0rxqkur">
+        <description>ticket expired, has missing zone, or single ticket was not bought from the start zone</description>
+        <inputEntry id="UnaryTests_0qdup6g">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_3_2">
+        <inputEntry id="UnaryTests_0clus1w">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_3_3">
+        <inputEntry id="UnaryTests_0wx5a1a">
           <text>false</text>
         </inputEntry>
-        <inputEntry id="IE_3_4">
+        <inputEntry id="UnaryTests_1sxiocm">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_3_5">
+        <inputEntry id="UnaryTests_0oh6qnc">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_3_6">
+        <inputEntry id="UnaryTests_06aqo88">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_3">
+        <outputEntry id="LiteralExpression_13k8ljn">
           <text>"fee"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_customerType">
-        <description>P2-07, P2-48: wrong customer type, or no proof for a discounted type</description>
-        <inputEntry id="IE_4_1">
+      <rule id="DecisionRule_1jlqqde">
+        <description>wrong customer type, or no proof for a discounted type</description>
+        <inputEntry id="UnaryTests_1f5f0ks">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_4_2">
+        <inputEntry id="UnaryTests_09kp53m">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_4_3">
+        <inputEntry id="UnaryTests_0mbm9d1">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_4_4">
+        <inputEntry id="UnaryTests_12r6dbo">
           <text>false</text>
         </inputEntry>
-        <inputEntry id="IE_4_5">
+        <inputEntry id="UnaryTests_07ksgfh">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_4_6">
+        <inputEntry id="UnaryTests_0zy53lo">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_4">
+        <outputEntry id="LiteralExpression_0lndd4z">
           <text>"fee"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_count">
-        <description>P2-07: less travellers, dogs or bikes checked in than travelling</description>
-        <inputEntry id="IE_5_1">
+      <rule id="DecisionRule_18w8e0c">
+        <description>less travellers, dogs or bikes checked in than travelling</description>
+        <inputEntry id="UnaryTests_0xpr1gh">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_5_2">
+        <inputEntry id="UnaryTests_1opjhly">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_5_3">
+        <inputEntry id="UnaryTests_1xtqd6d">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_5_4">
+        <inputEntry id="UnaryTests_1nmay36">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_5_5">
+        <inputEntry id="UnaryTests_07dgbow">
           <text>false</text>
         </inputEntry>
-        <inputEntry id="IE_5_6">
+        <inputEntry id="UnaryTests_0ku13wh">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_5">
+        <outputEntry id="LiteralExpression_00iuuo4">
           <text>"fee"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_bike">
-        <description>P2-49: bike on a restricted line at a restricted time</description>
-        <inputEntry id="IE_6_1">
+      <rule id="DecisionRule_1n3j9l2">
+        <description>bike on a restricted line at a restricted time</description>
+        <inputEntry id="UnaryTests_1axmbfg">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_6_2">
+        <inputEntry id="UnaryTests_13vzdte">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_6_3">
+        <inputEntry id="UnaryTests_0jerobi">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_6_4">
+        <inputEntry id="UnaryTests_09p57gu">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_6_5">
+        <inputEntry id="UnaryTests_0cl5qyg">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_6_6">
+        <inputEntry id="UnaryTests_0bgewrv">
           <text>true</text>
         </inputEntry>
-        <outputEntry id="OE_6">
+        <outputEntry id="LiteralExpression_1sk00t2">
           <text>"fee"</text>
         </outputEntry>
       </rule>
-      <rule id="Rule_valid">
+      <rule id="DecisionRule_1wnsxji">
         <description>No fee condition met: ticket valid</description>
-        <inputEntry id="IE_7_1">
+        <inputEntry id="UnaryTests_14c8crf">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_7_2">
+        <inputEntry id="UnaryTests_09v9ril">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_7_3">
+        <inputEntry id="UnaryTests_1pze1m8">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_7_4">
+        <inputEntry id="UnaryTests_1dhjzwf">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_7_5">
+        <inputEntry id="UnaryTests_0cfmlxc">
           <text></text>
         </inputEntry>
-        <inputEntry id="IE_7_6">
+        <inputEntry id="UnaryTests_1edwk0q">
           <text></text>
         </inputEntry>
-        <outputEntry id="OE_7">
+        <outputEntry id="LiteralExpression_18kd4rg">
           <text>"valid"</text>
         </outputEntry>
       </rule>
     </decisionTable>
   </decision>
   <dmndi:DMNDI>
-    <dmndi:DMNDiagram id="DMNDiagram_ticketValid">
-      <dmndi:DMNShape id="DMNShape_ticketValid" dmnElementRef="ticketValid">
+    <dmndi:DMNDiagram id="DMNDiagram_1c7trmd">
+      <dmndi:DMNShape id="DMNShape_0ov0kss" dmnElementRef="ticketValid">
         <dc:Bounds height="80" width="180" x="160" y="100" />
       </dmndi:DMNShape>
     </dmndi:DMNDiagram>
